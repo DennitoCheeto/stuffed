@@ -1,24 +1,34 @@
 class_name DashPatch
 extends Control
-## The dash on the HUD (#330): a small felt patch next to the health bar with a dash mark and the
-## dash key. While the dash cools down the mark is dim and a light fill rises from the bottom;
-## when the dash is ready again the mark lights up and the patch pops. Dark HUD felt like the
-## other backings, never a danger colour.
+## The dash on the HUD (#330, look from #395): a round sewn badge next to the health bar with a
+## felt sneaker in it and the dash key on a little tag under it. After a dash the sneaker is dim
+## and a thread ring winds back round the badge; when the dash is ready the ring is full, the
+## sneaker lights up and the badge pops. Dark HUD felt like the other backings, never a danger
+## colour.
 
-const SIZE: Vector2 = Vector2(46.0, 44.0)
+const SIZE: Vector2 = Vector2(66.0, 78.0)
+const CENTER: Vector2 = Vector2(33.0, 31.0)
+## The badge, its outline and the charge ring running inside it.
+const RADIUS: float = 30.0
+const INK_WIDTH: float = 3.0
+const RING_RADIUS: float = 23.5
+const RING_WIDTH: float = 5.0
+const RING_STEPS: int = 48
 const FILL: Color = UiColors.HUD_FELT
 const INK: Color = UiColors.HUD_OUTLINE
 const STITCH: Color = UiColors.HUD_STITCH
-const INK_WIDTH: float = 2.5
-const ROUND: float = 9.0
-const CORNER_POINTS: int = 5
-## The cooldown fill rising from the bottom while the dash recharges.
-const CHARGE_COLOR: Color = Color(0.66, 0.6, 0.8, 0.5)
-## The dash mark: bright when ready, dim while it recharges.
+## The empty ring, the ring while it winds back and the full ring.
+const TRACK_COLOR: Color = Color(0.11, 0.095, 0.15, 0.9)
+const CHARGE_COLOR: Color = Color(0.66, 0.6, 0.8, 0.85)
+const FULL_COLOR: Color = UiColors.STICKER_TEAL
+## The sneaker and its speed lines: bright when ready, dim while it recharges.
 const READY_COLOR: Color = UiColors.HUD_TEXT
-const WAITING_COLOR: Color = Color(0.66, 0.6, 0.8, 0.45)
-const MARK_WIDTH: float = 3.0
-const KEY_FONT_SIZE: int = 13
+const WAITING_COLOR: Color = Color(0.66, 0.6, 0.8, 0.5)
+const KEY_FONT_SIZE: int = 15
+## The key tag under the badge: its middle, height and the room left and right of the key.
+const TAG_MIDDLE: float = 66.0
+const TAG_HEIGHT: float = 22.0
+const TAG_PADDING: float = 9.0
 ## The patch grows by `POP_GROW` and settles back over `POP_SECONDS` when the dash is ready.
 const POP_SECONDS: float = 0.3
 const POP_GROW: float = 0.25
@@ -30,6 +40,8 @@ var pops: int = 0
 var _player: Player
 var _was_ready: bool = true
 var _pop_left: float = 0.0
+## The key tag is drawn on its own node, so it lies over the badge and under the key.
+var _tag: Control = Control.new()
 
 
 func _init() -> void:
@@ -38,14 +50,16 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = SIZE
 	size = SIZE
+	_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tag.draw.connect(_draw_tag)
+	add_child(_tag)
 	key_label = Label.new()
 	key_label.add_theme_font_size_override("font_size", KEY_FONT_SIZE)
 	key_label.add_theme_color_override("font_color", UiColors.HUD_TEXT)
-	key_label.add_theme_color_override("font_outline_color", INK)
-	key_label.add_theme_constant_override("outline_size", 4)
 	key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	key_label.position = Vector2(0.0, SIZE.y - 21.0)
-	key_label.size = Vector2(SIZE.x, 18.0)
+	key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	key_label.position = Vector2(0.0, TAG_MIDDLE - TAG_HEIGHT / 2.0)
+	key_label.size = Vector2(SIZE.x, TAG_HEIGHT)
 	key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(key_label)
 
@@ -60,6 +74,7 @@ func follow(player: Player) -> void:
 func show_keys() -> void:
 	if _player != null:
 		key_label.text = _player.key_text("dash")
+		_tag.queue_redraw()
 
 
 ## 0 right after a dash, 1 when it is ready.
@@ -75,6 +90,15 @@ func is_popping() -> bool:
 	return _pop_left > 0.0
 
 
+## How wide the key tag is: it grows with a long key name.
+func tag_width() -> float:
+	var font: Font = key_label.get_theme_font(&"font")
+	var words: Vector2 = font.get_string_size(
+		key_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, KEY_FONT_SIZE
+	)
+	return clampf(words.x + TAG_PADDING * 2.0, TAG_HEIGHT + 6.0, SIZE.x)
+
+
 func _process(delta: float) -> void:
 	var ready_now: bool = is_ready()
 	if ready_now and not _was_ready:
@@ -88,47 +112,83 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	# Containers reset a child's scale, so the pop is drawn bigger around the middle instead.
 	var grow: float = 1.0 + POP_GROW * sin(PI * _pop_left / POP_SECONDS)
-	draw_set_transform(SIZE / 2.0 * (1.0 - grow), 0.0, Vector2.ONE * grow)
-	var rect: Rect2 = Rect2(Vector2.ZERO, SIZE).grow(-1.0)
-	FeltDraw.fill(self, patch_points(rect), INK)
-	var inner: Rect2 = rect.grow(-INK_WIDTH)
-	FeltDraw.fill(self, patch_points(inner), FILL)
+	draw_set_transform(CENTER * (1.0 - grow), 0.0, Vector2.ONE * grow)
 	var share: float = charge()
-	var height: float = (inner.size.y - 4.0) * share
-	if share < 1.0 and height > 0.5:
-		var top_left: Vector2 = Vector2(inner.position.x + 2.0, inner.end.y - 2.0 - height)
-		draw_rect(Rect2(top_left, Vector2(inner.size.x - 4.0, height)), CHARGE_COLOR)
-	draw_multiline(mark_lines(), READY_COLOR if share >= 1.0 else WAITING_COLOR, MARK_WIDTH)
-	var stitch: PackedVector2Array = patch_points(inner.grow(-3.0))
-	stitch.append(stitch[0])
-	draw_polyline(stitch, STITCH, 1.0)
+	var full: bool = share >= 1.0
+	FeltDraw.fill(self, FeltDraw.circle(CENTER, RADIUS), INK)
+	FeltDraw.fill(self, FeltDraw.circle(CENTER, RADIUS - INK_WIDTH), FILL)
+	draw_arc(CENTER, RING_RADIUS, 0.0, TAU, RING_STEPS, TRACK_COLOR, RING_WIDTH, true)
+	if share > 0.0:
+		var start: float = -PI / 2.0
+		var end: float = start + TAU * share
+		var ring: Color = FULL_COLOR if full else CHARGE_COLOR
+		draw_arc(CENTER, RING_RADIUS, start, end, RING_STEPS, ring, RING_WIDTH, true)
+	var mark: Color = READY_COLOR if full else WAITING_COLOR
+	FeltDraw.fill(self, shoe_points(), mark)
+	draw_multiline(lace_lines(), INK, 1.5, true)
+	draw_multiline(speed_lines(), mark, 2.5, true)
 	draw_set_transform(Vector2.ZERO)
 
 
-## The dash mark: an arrow to the right with two speed lines behind it (pairs of points).
-func mark_lines() -> PackedVector2Array:
-	var mid: float = 15.0
-	var lines: PackedVector2Array = []
-	lines.append_array(PackedVector2Array([Vector2(20.0, mid), Vector2(34.0, mid)]))
-	lines.append_array(PackedVector2Array([Vector2(28.0, mid - 6.0), Vector2(34.0, mid)]))
-	lines.append_array(PackedVector2Array([Vector2(28.0, mid + 6.0), Vector2(34.0, mid)]))
-	lines.append_array(PackedVector2Array([Vector2(9.0, mid - 5.0), Vector2(17.0, mid - 5.0)]))
-	lines.append_array(PackedVector2Array([Vector2(12.0, mid + 5.0), Vector2(17.0, mid + 5.0)]))
-	return lines
+## The key's little felt tag, sewn over the bottom of the badge.
+func _draw_tag() -> void:
+	var tag_size: Vector2 = Vector2(tag_width(), TAG_HEIGHT)
+	var rect: Rect2 = Rect2(Vector2(CENTER.x, TAG_MIDDLE) - tag_size / 2.0, tag_size)
+	FeltDraw.fill(_tag, FeltDraw.rounded(rect, 8.0), INK)
+	var inner: Rect2 = rect.grow(-2.0)
+	FeltDraw.fill(_tag, FeltDraw.rounded(inner, 6.0), FILL)
+	var stitch: PackedVector2Array = FeltDraw.rounded(inner.grow(-1.5), 5.0)
+	_tag.draw_multiline(FeltDraw.dashes(stitch, 3.0, 3.0), STITCH, 1.0)
 
 
-## A felt patch with round corners inside `rect`.
-static func patch_points(rect: Rect2) -> PackedVector2Array:
+## A felt sneaker with its toes to the right, in the middle of the badge.
+static func shoe_points() -> PackedVector2Array:
+	return _around_center(
+		[
+			Vector2(-5.5, -9.0),
+			Vector2(0.5, -9.0),
+			Vector2(2.5, -5.0),
+			Vector2(7.5, -1.0),
+			Vector2(13.5, 1.0),
+			Vector2(16.0, 4.0),
+			Vector2(15.0, 8.0),
+			Vector2(-6.5, 8.0),
+			Vector2(-8.0, 5.0),
+			Vector2(-7.5, -3.0),
+		]
+	)
+
+
+## Two laces and the sole's seam, sewn over the sneaker (pairs of points).
+static func lace_lines() -> PackedVector2Array:
+	return _around_center(
+		[
+			Vector2(1.0, -2.5),
+			Vector2(4.5, -5.0),
+			Vector2(4.0, 0.0),
+			Vector2(7.5, -2.5),
+			Vector2(-6.5, 4.0),
+			Vector2(15.0, 4.0),
+		]
+	)
+
+
+## Three speed lines behind the heel (pairs of points).
+static func speed_lines() -> PackedVector2Array:
+	return _around_center(
+		[
+			Vector2(-15.0, -5.0),
+			Vector2(-10.0, -5.0),
+			Vector2(-17.0, 1.0),
+			Vector2(-11.0, 1.0),
+			Vector2(-14.0, 7.0),
+			Vector2(-10.0, 7.0),
+		]
+	)
+
+
+static func _around_center(offsets: Array[Vector2]) -> PackedVector2Array:
 	var points: PackedVector2Array = []
-	var corners: Array[Vector2] = [
-		Vector2(rect.end.x - ROUND, rect.position.y + ROUND),
-		Vector2(rect.end.x - ROUND, rect.end.y - ROUND),
-		Vector2(rect.position.x + ROUND, rect.end.y - ROUND),
-		Vector2(rect.position.x + ROUND, rect.position.y + ROUND),
-	]
-	for i: int in corners.size():
-		var start: float = -PI / 2.0 + PI / 2.0 * i
-		for step: int in CORNER_POINTS + 1:
-			var angle: float = start + PI / 2.0 * step / CORNER_POINTS
-			points.append(corners[i] + Vector2(cos(angle), sin(angle)) * ROUND)
+	for offset: Vector2 in offsets:
+		points.append(CENTER + offset)
 	return points
