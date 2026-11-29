@@ -29,7 +29,6 @@ const POP_CHAIN_TIME: float = 1.0
 const CELEBRATION_TIME: float = 1.2
 ## A moment to see Banane fall before the end screen.
 const DEATH_PAUSE: float = 1.5
-## A tiny freeze on big hits, so they feel heavy.
 ## Freezes that muffle the music (a hit-stop is too short to bother).
 const MUFFLING: Array[StringName] = [&"pause", &"level_up", &"goal"]
 ## Gap between heroes when several players start a run together.
@@ -293,18 +292,6 @@ func spawn_player(index: int, at: Vector2) -> Player:
 	return player
 
 
-## The hero id (or `names`: display name) of every player, by player index (log, end screen).
-func _heroes_played(names: bool) -> PackedStringArray:
-	var everyone: Array[Player] = Players.all(get_tree())
-	var ids: PackedStringArray = []
-	ids.resize(everyone.size())
-	for player: Player in everyone:
-		if player.player_index < ids.size():
-			var hero: HeroStats = player.stats
-			ids[player.player_index] = hero.display_name if names else String(hero.id)
-	return ids
-
-
 ## The Scrapbook (spec 03 §8) gets every weapon (evolutions too) and item a hero owns.
 func _note_loadout(player: Player) -> void:
 	for owned: Weapon in player.weapons():
@@ -499,53 +486,7 @@ func endless_seconds() -> float:
 
 ## A summary of the run so far, for the end screen and the run log.
 func make_result(ending: String) -> RunResult:
-	var result: RunResult = RunResult.new()
-	var first: Player = Players.all(get_tree())[0]
-	result.won = goal_done
-	result.ending = ending
-	result.survived_seconds = elapsed
-	result.endless_seconds = endless_seconds()
-	result.level = first.progress.level
-	result.kills = enemies.kills
-	result.weapons = enemies.tally.to_list()
-	result.total_damage = enemies.tally.total_damage
-	result.killed_by = first.last_hit_by if first.is_dead() else ""
-	result.upgrades = first.picked_upgrades
-	result.player_count = Players.all(get_tree()).size()
-	result.heroes = _heroes_played(false)
-	result.hero_names = _heroes_played(true)
-	result.items = _items_of_everyone()
-	result.seed_value = seed_value
-	result.evolutions = evolution_log.duplicate(true)
-	result.rerolls_used = first.card_controls.rerolls_used
-	result.skips_used = first.card_controls.skips_used
-	result.banishes_used = first.card_controls.banishes_used
-	result.mini_boss_defeated_at = mini_boss_defeated_at
-	result.boss_defeated_at = boss_defeated_at
-	result.floor_pickups = floor_pickup_log.duplicate(true)
-	result.materials_collected = haul.materials.duplicate()
-	result.rescue = rescue_log.duplicate()
-	result.gift_boxes_opened = gift_boxes_opened
-	result.longest_unhurt_seconds = unhurt.longest_at(elapsed, _standing())
-	result.lowest_health_at_goal = lowest_health_at_goal
-	result.tricks = perks.trick_ids()
-	result.trick_moments = tricks.moments.duplicate(true)
-	patterns.fill_result(result)
-	for player: Player in Players.all(get_tree()):
-		for weapon: Weapon in player.weapons():
-			result.weapon_titles[String(weapon.stats.id)] = weapon.stats.run_title
-	for weapon: UpgradeDef in perks.open_weapons(upgrade_pool):
-		result.unlocked_weapons.append(String(weapon.id))
-	return result
-
-
-## Indexes of the heroes still standing.
-func _standing() -> Array[int]:
-	var standing: Array[int] = []
-	for player: Player in Players.all(get_tree()):
-		if not player.is_dead():
-			standing.append(player.player_index)
-	return standing
+	return RunSummary.of(self, ending)
 
 
 ## The lowest health share (0..1) of the heroes still standing (1 if nobody stands).
@@ -555,18 +496,6 @@ func _lowest_health() -> float:
 		if not player.is_dead() and player.max_health > 0.0:
 			lowest = minf(lowest, player.health / player.max_health)
 	return lowest
-
-
-## Every player's items with their levels (end screen tags).
-func _items_of_everyone() -> Array[Dictionary]:
-	var items: Array[Dictionary] = []
-	for player: Player in Players.all(get_tree()):
-		for item: UpgradeDef in player.items:
-			var entry: Dictionary = {"id": String(item.id), "name": item.display_name}
-			entry["level"] = player.item_levels.get(item.id, 0)
-			entry["player"] = player.player_index
-			items.append(entry)
-	return items
 
 
 func _show_clock() -> void:
@@ -848,7 +777,6 @@ func _finish_after_death() -> void:
 	finished.emit(make_result("died"))
 
 
-## Puts a gift box on the floor at `at`; it opens for the first player who touches it.
 ## The living player closest to `at` (player 1 if everyone is down).
 func _nearest_player(at: Vector2) -> Player:
 	var players: Array[Player] = Players.all(get_tree())
@@ -862,6 +790,7 @@ func _nearest_player(at: Vector2) -> Player:
 	return best
 
 
+## Puts a gift box on the floor at `at`; it opens for the first player who touches it.
 ## A `big` box (the boss's) has more inside.
 func drop_gift_box(at: Vector2, big: bool = false) -> GiftBox:
 	var box: GiftBox = GiftBox.new()

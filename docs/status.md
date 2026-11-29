@@ -10,19 +10,22 @@ _Last updated: 2026-11-29_
 
 - **Accepted by the PO:** M1 - M3.5, and (playtest 2026-11-29) M3.6 town look, M3.7 tricks, M5 heroes,
   M4.5 gear, M6 look & feel, spec 04b loadout view, spec 11 evolutions.
-- **Not accepted:** M4 night siege. The PO is not happy with it (see below).
+- **Not accepted:** M4 night siege; being switched off (see below).
+- **Playtest round 2, done, not yet played:** #394 close X on every overlay menu, #395 new dash badge.
 - `main` is protected (needs **CI passed**); document-only changes skip the game tests.
 
 ## Next step
 
-Milestone **Playtest round 2** (order approved by the PO, 2026-11-29: "go"):
+Milestone **Playtest round 2** (order approved by the PO):
 
-1. #394 close X on every overlay menu, #395 nicer dash display.
-2. #396 switch the night siege off (**off, not deleted**; PO agreed): **spec change PR, the PO merges**.
-   No reward worth it, and it blocks normal runs. No calendar or attacks, damaged buildings repaired for
-   free, nothing else in the save changes.
-3. #397 a catchier music loop, #398 a real aura for the evolved Stuffing Cloud (small spec change).
-4. #399 evolved weapon visuals up to Banana Split's level.
+1. **#396 switch the night siege off** (off, not deleted). Spec approved (PO merged PR #406: spec 07 §0, AC-130/131):
+   **implement it next**. The switch goes into `siege_rules.tres`; look at
+   `Main` (start_run, show_end, load_town, _end_siege news), `Town` (calendar, dusk, door, warnings),
+   `TownHints` / `RunHints`, the town dev menu, `TownBonuses` ("Bedroom only") and the hero picker hint
+   (`wardrobe_rules.tres`). Siege tests keep running with the switch on. Read
+   [notes/siege.md](notes/siege.md). `run.gd` was tidied for this (#404, 929 lines).
+2. #397 a catchier music loop, #398 a real aura for the evolved Stuffing Cloud (small spec change).
+3. #399 evolved weapon visuals up to Banana Split's level.
 - Later: #400 balance (Böbö very slow) after more play.
 
 ## Open points
@@ -30,9 +33,9 @@ Milestone **Playtest round 2** (order approved by the PO, 2026-11-29: "go"):
 - PO feedback: bosses still slip "sometimes" (fine for now).
 - Confirmed fine: music after the King, hit area ring, Stuffing Cloud length. P-40 (a new player gets
   through alone) happens later.
-- Proposed by Claude, not decided: a limit on unplayed milestones; an in-game feedback key.
+- PO (2026-11-29): **no limit on unplayed milestones for now**. Proposed, not decided: an in-game
+  feedback key.
 - PO to confirm: the Tricks panel opens with **T** (the spec says E); tricks are "good, keep them".
-- #172, #332 and #184 look finished (readability accepted) but are still open.
 
 ## PO direction
 
