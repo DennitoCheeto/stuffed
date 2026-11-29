@@ -6,6 +6,33 @@ Based on: vision §5 ("Night siege", "Rhythm"), §6.5 ("the siege is where the t
 in spec 03 §6, and the PO direction of 2026-10-27: **features first, polish later** (good-enough looks, no option
 boards).
 
+## 0. Switched off (playtest round 2, 2026-11-29)
+
+**The night siege is switched off, not deleted** (#396). Playtest: it gives nothing worth having, and while it is
+due no normal run can start. It stays in the game's code and data behind one switch in
+`data/siege/siege_rules.tres` and comes back when it has a real purpose (that will be its own spec). Everything
+below this section describes the siege **with the switch on**.
+
+While it is off:
+
+- **No calendar, no attacks.** No moon calendar, warning, countdown, dusk, "horde" banner or end-screen line. The
+  fort door always goes to the Bedroom, also for a save in which a siege was due.
+- **No traces in menus and hints:** no siege hints, no siege buttons in the developer menu, no "Bedroom only" mark
+  on tricks, and no text that promises a siege.
+- **Damaged buildings are repaired for free** when the save is loaded: their bonuses and tricks work again.
+- **Nothing else in the save changes.** Countdown, sieges played and sieges won are kept and do not move, so switching
+  the siege back on continues where it stopped.
+
+Acceptance criteria:
+
+- **AC-130** With the switch off, no expedition ending warns of or counts down to a siege, the town never turns to
+  dusk, no siege element or text shows, and the door starts an expedition, also for a save with a due siege.
+- **AC-131** With the switch off, loading a save with damaged buildings repairs them for free; materials, building
+  levels, the countdown and the siege counts are unchanged after saving and reloading.
+
+AC-74 … AC-84 stay valid for the switch on (their tests keep running with it on). P-29 … P-31 are parked.
+The vision's MVP list asks for a working siege (spec 10 §11): that point is open again until the siege returns.
+
 ## 1. Goal
 
 One question: **does building my town now feel like getting ready for something?**
