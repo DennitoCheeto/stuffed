@@ -52,6 +52,8 @@ func test_330_dash_colours_are_calm() -> void:
 	var colors: Array[Color] = [
 		DashPatch.FILL,
 		DashPatch.CHARGE_COLOR,
+		DashPatch.FULL_COLOR,
+		DashPatch.TRACK_COLOR,
 		DashPatch.READY_COLOR,
 		DashPatch.WAITING_COLOR,
 		OVERLAY.DASH_PIP_READY,
@@ -59,3 +61,24 @@ func test_330_dash_colours_are_calm() -> void:
 	]
 	for color: Color in colors:
 		assert_false(UiColors.is_danger(color), color.to_html())
+
+
+func test_395_the_dash_badge_is_big_and_its_key_fits_its_tag() -> void:
+	await _quiet_run()
+	var patch: DashPatch = run.hud.dash
+	await wait_process_frames(2)
+	var bar: Rect2 = run.hud.health_bar.get_global_rect()
+	var badge: Rect2 = patch.get_global_rect()
+	assert_gt(badge.size.y, bar.size.y * 2.0, "much taller than the health bar")
+	assert_false(badge.intersects(bar), "next to the health bar")
+	for slot: Control in run.hud.weapon_slots:
+		assert_false(badge.intersects(slot.get_global_rect()), "clear of the weapon slots")
+	var font: Font = patch.key_label.get_theme_font(&"font")
+	var words: float = (
+		font
+		. get_string_size(
+			patch.key_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, DashPatch.KEY_FONT_SIZE
+		)
+		. x
+	)
+	assert_lt(words, patch.tag_width(), "the key fits its tag")
