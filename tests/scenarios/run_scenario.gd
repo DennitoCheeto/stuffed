@@ -25,6 +25,8 @@ var main: Main
 var sender: GutInputSender
 ## Input actions a test added for another player (removed after each test).
 var _added_actions: Array[StringName] = []
+## The shipped switch of the night siege, put back after each test (see `switch_siege_on`).
+var _siege_was_on: bool = SiegeRules.current().enabled
 
 
 func before_each() -> void:
@@ -48,6 +50,12 @@ func after_each() -> void:
 	for action: StringName in _added_actions:
 		InputMap.erase_action(action)
 	_added_actions.clear()
+	SiegeRules.current().enabled = _siege_was_on
+
+
+## The night siege is switched off in the data (spec 07 §0): tests about it switch it on first.
+func switch_siege_on() -> void:
+	SiegeRules.current().enabled = true
 
 
 ## Goes to the town the way the player does (New game / Continue on the title screen, or Back to

@@ -91,6 +91,7 @@ func test_the_tricks_note_shows_after_the_first_build_and_goes_when_the_panel_op
 
 
 func test_the_siege_warning_waits_for_the_banner_then_shows() -> void:
+	switch_siege_on()
 	_only("siege_warning")
 	var town: Town = await go_to_town()
 	var hints: TownHints = TownHints.of(town)
@@ -145,6 +146,7 @@ func test_the_sewing_note_shows_when_the_workshop_appears_and_goes_at_the_table(
 
 
 func test_the_siege_note_shows_at_the_start_and_goes_with_the_second_wave() -> void:
+	switch_siege_on()
 	_only("siege")
 	await go_to_town()
 	main.start_siege()

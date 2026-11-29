@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §2, §5, §8, §10, AC-75, AC-76, AC-81): when the horde is due the town turns
 ## to dusk and the door only offers "Defend the fort"; the siege plays in the town with the run's
 ## controls (waves from the room edges, XP and cards, Big Ted in the last wave, zombies going for

@@ -37,6 +37,7 @@ func test_ac91_one_of_each_hero_in_co_op() -> void:
 
 
 func test_ac91_siege_helpers_are_the_plushies_nobody_plays_and_banane() -> void:
+	switch_siege_on()
 	main.town.plushies["pip"] = "in_town"
 	main.town.plushies["bobo"] = "in_town"
 	main.town.set_hero(0, "pip")

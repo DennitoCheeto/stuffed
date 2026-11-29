@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §4, §7, §9, §10, AC-82, AC-84): the siege HUD shows the fort's bar, the wave
 ## counter and the hero's usual bar; in co-op every hero fights and stands back up; the tricks
 ## that make sense work in the siege (Bedroom-only ones don't); every siege writes one

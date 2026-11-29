@@ -19,6 +19,7 @@ var view: SubViewport
 var main: Main
 ## Screens checked in this test (so a test that checks nothing fails).
 var checked: PackedStringArray = []
+var _siege_was_on: bool = SiegeRules.current().enabled
 
 
 func before_each() -> void:
@@ -34,6 +35,7 @@ func before_each() -> void:
 func after_each() -> void:
 	GameSettings.reduced_motion = false
 	RecipeBook.seen.clear()
+	SiegeRules.current().enabled = _siege_was_on
 
 
 func test_ac55_every_screen_fits_at_1920x1080() -> void:
@@ -227,6 +229,8 @@ func _visit_run(run: Run) -> void:
 ## The night siege (AC-84): a damaged building's repair card and the calendar in town, the
 ## siege HUD (fort bar, wave counter, boss bar, banner) and the siege's end screen.
 func _visit_siege() -> void:
+	# The siege is switched off in the data (spec 07 §0); its screens are still checked.
+	SiegeRules.current().enabled = true
 	(main.current_screen as EndScreen).fort_requested.emit()
 	await _frames()
 	main.town.damage(PackedStringArray(["snack_bar"]))

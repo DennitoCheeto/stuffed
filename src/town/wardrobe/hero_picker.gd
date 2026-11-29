@@ -69,7 +69,9 @@ func _init() -> void:
 	close_button = panel.add_close(close)
 	title = HandTitle.new(_rules.picker_title, 58)
 	box.add_child(title)
-	var hint: Label = UiFonts.label(_rules.picker_hint, 24, UiColors.INK_SOFT)
+	var siege_on: bool = SiegeRules.current().enabled
+	var words: String = _rules.picker_hint if siege_on else _rules.picker_hint_siege_off
+	var hint: Label = UiFonts.label(words, 24, UiColors.INK_SOFT)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(hint)
 	_row = HBoxContainer.new()

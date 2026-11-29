@@ -3,6 +3,10 @@ extends Resource
 ## The night siege (spec 07): when the horde comes, how big it is, what it gives and what a
 ## repair costs. Tune it in data/siege/siege_rules.tres, not in code.
 ##
+## `enabled` switches the whole siege off (spec 07 §0): no warning or countdown, the siege is
+## never due and its traces are hidden. The save keeps its siege numbers for later. Read it as
+## `SiegeRules.current().enabled`: through a `const` preload it is fixed when the script compiles.
+##
 ## The countdown lives in `TownSave.siege_nights`: -1 = no warning yet, N = nights to go,
 ## 0 = the siege is due. A "night" is one expedition that ended (any ending, spec 07 §3).
 
@@ -10,6 +14,8 @@ const PATH: String = "res://data/siege/siege_rules.tres"
 
 static var _current: SiegeRules
 
+## The switch (spec 07 §0, #396): off = no attacks, the game behaves as if there were no siege.
+@export var enabled: bool = true
 ## The first warning appears once this many buildings are rebuilt (something to defend).
 @export var first_trigger_buildings: int = 2
 ## Nights to go when the first warning appears.
@@ -168,7 +174,7 @@ static func current() -> SiegeRules:
 
 ## Shows the first warning once enough buildings stand. Returns true if it just appeared.
 func warn_if_ready(save: TownSave) -> bool:
-	if save.siege_nights >= 0 or save.rebuilt_count() < first_trigger_buildings:
+	if not enabled or save.siege_nights >= 0 or save.rebuilt_count() < first_trigger_buildings:
 		return false
 	save.siege_nights = first_nights
 	return true
@@ -177,6 +183,8 @@ func warn_if_ready(save: TownSave) -> bool:
 ## One expedition ended: the countdown ticks down by one (never below 0). A town that just got
 ## its second building gets its first warning instead.
 func night_passed(save: TownSave) -> void:
+	if not enabled:
+		return
 	if save.siege_nights > 0:
 		save.siege_nights -= 1
 	else:
@@ -184,12 +192,21 @@ func night_passed(save: TownSave) -> void:
 
 
 func is_warned(save: TownSave) -> bool:
-	return save.siege_nights >= 0
+	return enabled and save.siege_nights >= 0
 
 
 ## True when the horde comes before the next expedition.
 func is_due(save: TownSave) -> bool:
-	return save.siege_nights == 0
+	return enabled and save.siege_nights == 0
+
+
+## With the siege off, damaged buildings are repaired for free (spec 07 §0, AC-131). Returns
+## true if any were.
+func repair_while_off(save: TownSave) -> bool:
+	if enabled or save.damaged.is_empty():
+		return false
+	save.damaged.clear()
+	return true
 
 
 ## A siege was played (won or lost): counts it and starts the countdown again.
@@ -247,9 +264,9 @@ func calendar_line(nights: int) -> String:
 	return _counted(nights, calendar_text, calendar_text_one, calendar_text_due)
 
 
-## The end screen line for `nights` to go ("" = no warning yet).
+## The end screen line for `nights` to go ("" = no warning yet, or the siege is off).
 func end_line(nights: int) -> String:
-	if nights < 0:
+	if not enabled or nights < 0:
 		return ""
 	return _counted(nights, end_text, end_text_one, end_text_due)
 

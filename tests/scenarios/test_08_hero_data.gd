@@ -48,6 +48,7 @@ func test_ac87_a_run_starts_with_the_picked_hero() -> void:
 
 
 func test_ac87_the_siege_uses_the_picked_hero() -> void:
+	switch_siege_on()
 	main.town.plushies["bobo"] = "waiting"
 	main.town.set_hero(0, "bobo")
 	main.town.building_levels = {"toy_box_armory": 1, "lucky_jar": 1}

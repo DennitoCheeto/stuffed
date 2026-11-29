@@ -90,7 +90,8 @@ func _build() -> void:
 	_row(column, [BUILD_ALL, ADD_PLUSHIE], [build_everything, add_plushie])
 	_row(column, [FILL_BOOK, CLEAR_BOOK], [fill_scrapbook, clear_scrapbook])
 	_row(column, [GIVE_TRICKS, CLEAR_TRICKS], [give_all_tricks, clear_tricks])
-	_row(column, [SIEGE_NOW, DAMAGE_ONE, REPAIR_ALL], [siege_now, damage_one, repair_all])
+	if SiegeRules.current().enabled:
+		_row(column, [SIEGE_NOW, DAMAGE_ONE, REPAIR_ALL], [siege_now, damage_one, repair_all])
 	_row(column, [UNLOCK_HEROES, NEXT_HERO], [unlock_all_heroes, next_hero])
 	_row(column, [GIVE_PATTERNS, SEW_ALL], [give_all_patterns, sew_all])
 	_row(column, [MAX_STITCHES, CLEAR_GEAR], [max_all_stitches, clear_gear])

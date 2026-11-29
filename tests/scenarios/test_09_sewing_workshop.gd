@@ -120,6 +120,7 @@ func test_ac97_a_damaged_workshop_lets_you_wear_but_not_sew() -> void:
 
 
 func test_ac97_in_the_siege_it_is_a_target_with_health_and_no_turret() -> void:
+	switch_siege_on()
 	main.town.gear.patterns.append("raincoat")
 	main.town.revealed.append(String(WORKSHOP))
 	main.town.building_levels = {"toy_box_armory": 1, "sewing_workshop": 2}
@@ -140,6 +141,7 @@ func test_ac97_in_the_siege_it_is_a_target_with_health_and_no_turret() -> void:
 
 
 func test_ac97_before_a_pattern_the_siege_has_no_workshop() -> void:
+	switch_siege_on()
 	main.town.building_levels = {"toy_box_armory": 1, "lucky_jar": 1}
 	main.town.siege_nights = 0
 	town = await go_to_town()
