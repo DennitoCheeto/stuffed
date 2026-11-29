@@ -34,7 +34,7 @@ func _use_x(screen: String, panel: FeltPanel, x_button: CloseStitch) -> void:
 		if not words.is_visible_in_tree() or words.text.is_empty():
 			continue
 		assert_false(
-			x.intersects(_text_rect(words)), "%s: the X covers \"%s\"" % [screen, words.text]
+			x.intersects(_text_rect(words)), '%s: the X covers "%s"' % [screen, words.text]
 		)
 	x_button.pressed.emit()
 	await wait_process_frames(3)
