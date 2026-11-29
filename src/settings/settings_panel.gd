@@ -57,6 +57,8 @@ var hints_note: Label
 var controls: ControlsPage
 var back_button: SewnButton
 var panel: FeltPanel = FeltPanel.new(-1.5)
+## The sewn X in the corner (#394): like Back.
+var close_button: CloseStitch
 var motion: ScreenMotion = ScreenMotion.new()
 
 
@@ -102,6 +104,7 @@ func _init() -> void:
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(close)
 	column.add_child(back_button)
+	close_button = panel.add_close(close)
 	show_tab(Tab.SOUND)
 
 
