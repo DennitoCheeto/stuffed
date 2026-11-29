@@ -15,11 +15,12 @@ _Last updated: 2026-11-29_
 
 ## Next step
 
-Milestone **Playtest round 2** (proposed order, PO to confirm):
+Milestone **Playtest round 2** (order approved by the PO, 2026-11-29: "go"):
 
 1. #394 close X on every overlay menu, #395 nicer dash display.
-2. #396 switch the night siege off until it has a real purpose: **spec change PR, the PO merges**. No
-   reward worth it, and it blocks normal runs. Saves must not lose anything (damaged buildings, due siege).
+2. #396 switch the night siege off (**off, not deleted**; PO agreed): **spec change PR, the PO merges**.
+   No reward worth it, and it blocks normal runs. No calendar or attacks, damaged buildings repaired for
+   free, nothing else in the save changes.
 3. #397 a catchier music loop, #398 a real aura for the evolved Stuffing Cloud (small spec change).
 4. #399 evolved weapon visuals up to Banana Split's level.
 - Later: #400 balance (Böbö very slow) after more play.
@@ -27,8 +28,8 @@ Milestone **Playtest round 2** (proposed order, PO to confirm):
 ## Open points
 
 - PO feedback: bosses still slip "sometimes" (fine for now).
-- Not answered yet: two music tracks after the King (#326), hit area ring (#339), base Stuffing Cloud
-  length (#329), P-40 (a new player gets through alone; later).
+- Confirmed fine: music after the King, hit area ring, Stuffing Cloud length. P-40 (a new player gets
+  through alone) happens later.
 - Proposed by Claude, not decided: a limit on unplayed milestones; an in-game feedback key.
 - PO to confirm: the Tricks panel opens with **T** (the spec says E); tricks are "good, keep them".
 - #172, #332 and #184 look finished (readability accepted) but are still open.
