@@ -3,8 +3,10 @@
 Stuffed (working title) is a PC bullet-heaven roguelite: stuffed animals vs. zombie plushies, with a town to build
 and defend. The product source of truth is [docs/specs/00-product-vision.md](docs/specs/00-product-vision.md).
 The workflow is described in [docs/process.md](docs/process.md).
-**Current status, next step and solved gotchas** (update at the end of every work block):
+**Current status and next step** (one page at most; update it in the same PR as the work):
 @docs/status.md
+**Technical notes** (solved traps, how each system works): read the file for the area you are about to change,
+and add new notes there. Index: [docs/notes/README.md](docs/notes/README.md).
 
 ## Roles
 
@@ -21,7 +23,7 @@ The workflow is described in [docs/process.md](docs/process.md).
 | Spec PRs (`docs/specs/…`) and anything that changes a product decision | Product owner only |
 | Implementation / chore PRs for an approved spec | Claude, as soon as CI is green |
 
-Never merge on red or pending CI. Tell the product owner in the chat what was merged.
+Never merge on red or pending CI (`main` is protected: it needs the green **CI passed** check). Tell the product owner in the chat what was merged.
 
 ## Communication
 
@@ -47,7 +49,7 @@ data/           balance numbers as .tres resources (heroes, weapons, enemies, ru
 tests/unit/     unit tests for pure logic (test_*.gd)
 tests/scenarios/ scenario tests: real scenes, simulated input and time (test_NN_*.gd)
 addons/gut/     vendored test framework, never edit
-docs/           vision, specs, research, art concepts (ignored by Godot via .gdignore)
+docs/           vision, specs, status, technical notes, research, art (ignored by Godot via .gdignore)
 tools/          helper scripts (run tests, export)
 ```
 
