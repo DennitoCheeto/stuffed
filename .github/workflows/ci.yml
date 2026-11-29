@@ -14,6 +14,29 @@ env:
   GODOT: /home/runner/godot/godot
 
 jobs:
+  # Document-only changes skip the game tests and the build. A pull request is compared with its
+  # base; main is compared with the last released build, so a text-only merge that cancels the run
+  # of a code merge still tests and releases that code.
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'refs/tags/latest' }}
+        run: |
+          code=true
+          if files=$(git diff --name-only --no-renames "$BASE" HEAD); then
+            echo "$files"
+            grep -qvE '^(docs/|[^/]+\.md$|\.github/[^/]+\.md$|\.github/ISSUE_TEMPLATE/)' <<<"$files" || code=false
+          fi
+          echo "code=$code" | tee -a "$GITHUB_OUTPUT"
+
   lint:
     name: Lint and format
     runs-on: ubuntu-latest
@@ -30,6 +53,8 @@ jobs:
   # Times on main (2026-11-22): typecheck ~9 min, unit ~1 min, scenarios ~11 + ~10 min.
   test:
     name: ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     # A hung test run (e.g. the engine not exiting) fails fast instead of blocking for hours.
     timeout-minutes: 25
     runs-on: ubuntu-latest
@@ -136,3 +161,16 @@ jobs:
           gh release create latest build/Stuffed-windows.zip --prerelease --target "$GITHUB_SHA" \
             --title "Latest build (main)" \
             --notes "Newest playable build from \`main\` (commit ${GITHUB_SHA:0:7}). Download **Stuffed-windows.zip**, unzip, run \`Stuffed.exe\`."
+
+  # The one check that branch protection requires. Skipped jobs are fine, failed or cancelled
+  # ones are not.
+  ci-passed:
+    name: CI passed
+    needs: [changes, lint, test, build-windows]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check the results
+        env:
+          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
+        run: test "$FAILED" = "false"
