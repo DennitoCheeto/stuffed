@@ -10,6 +10,8 @@ const TEXTS: LoadoutTexts = preload("res://data/ui/loadout_view.tres")
 var columns: Array[LoadoutColumn] = []
 var panel: FeltPanel = FeltPanel.new(1.0)
 var back_button: SewnButton = SewnButton.new("Back", true)
+## The sewn X in the corner (#394): like Back.
+var close_button: CloseStitch
 var motion: ScreenMotion = ScreenMotion.new()
 
 var _row: HBoxContainer = HBoxContainer.new()
@@ -30,6 +32,7 @@ func _init() -> void:
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(back_pressed.emit)
 	column.add_child(back_button)
+	close_button = panel.add_close(back_pressed.emit)
 
 
 ## Fills one column per hero in `players` (in player order). `hidden` weapons get no

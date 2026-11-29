@@ -13,6 +13,8 @@ var columns: Array[TownLoadoutColumn] = []
 var bonuses: TownBonuses
 var panel: FeltPanel = FeltPanel.new(-1.0)
 var back_button: SewnButton = SewnButton.new("Back", true)
+## The sewn X in the corner (#394): like Back.
+var close_button: CloseStitch
 var motion: ScreenMotion = ScreenMotion.new()
 
 var _column: VBoxContainer = VBoxContainer.new()
@@ -34,6 +36,7 @@ func _init() -> void:
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(back_pressed.emit)
 	_column.add_child(back_button)
+	close_button = panel.add_close(back_pressed.emit)
 
 
 ## Fills the page for the town in `save` (buildings on `layout`), one column per hero in

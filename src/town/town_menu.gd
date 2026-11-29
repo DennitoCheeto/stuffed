@@ -9,7 +9,8 @@ signal quit_requested
 ## "My loadout" was pressed: the town fills the page (`show_loadout`).
 signal loadout_requested
 
-const BUTTON_WIDTH: float = 380.0
+## Wide enough that the corner X stays clear of the heading.
+const BUTTON_WIDTH: float = 480.0
 
 var resume_button: SewnButton = SewnButton.new("Back to the fort", true, 32)
 var loadout_button: SewnButton = SewnButton.new(TownLoadoutPage.TEXTS.town_button)
@@ -21,6 +22,8 @@ var quit_button: SewnButton = SewnButton.new("Quit game")
 var settings: SettingsPanel = SettingsPanel.new()
 ## The felt patch with the buttons (hidden while Settings is open).
 var panel: FeltPanel = FeltPanel.new(-1.5)
+## The sewn X in the corner (#394): like "Back to the fort".
+var close_button: CloseStitch
 var motion: ScreenMotion = ScreenMotion.new()
 
 ## True while the page was opened at the corkboard: Back closes the whole menu.
@@ -52,6 +55,7 @@ func _init() -> void:
 	]
 	for button: SewnButton in buttons:
 		box.add_child(button)
+	close_button = panel.add_close(close)
 	resume_button.pressed.connect(close)
 	loadout_button.pressed.connect(loadout_requested.emit)
 	loadout_page.visible = false
