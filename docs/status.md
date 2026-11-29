@@ -18,8 +18,8 @@ _Last updated: 2026-11-29_
 
 Milestone **Playtest round 2** (order approved by the PO):
 
-1. **#396 switch the night siege off** (off, not deleted). Spec change = PR #406 (spec 07 §0, AC-130/131):
-   **wait for the PO to merge it**, then implement. The switch goes into `siege_rules.tres`; look at
+1. **#396 switch the night siege off** (off, not deleted). Spec approved (PO merged PR #406: spec 07 §0, AC-130/131):
+   **implement it next**. The switch goes into `siege_rules.tres`; look at
    `Main` (start_run, show_end, load_town, _end_siege news), `Town` (calendar, dusk, door, warnings),
    `TownHints` / `RunHints`, the town dev menu, `TownBonuses` ("Bedroom only") and the hero picker hint
    (`wardrobe_rules.tres`). Siege tests keep running with the switch on. Read
