@@ -36,6 +36,7 @@ boss_at = 15.0
 
 [resource]
 script = ExtResource("1_rules")
+enabled = false
 first_trigger_buildings = 2
 first_nights = 2
 nights_between = 3

@@ -25,6 +25,8 @@ static var _current: WardrobeRules
 ## The hero picker.
 @export var picker_title: String = "Who plays?"
 @export var picker_hint: String = "Your hero for the next run and siege.   Esc: close"
+## The same while the night siege is switched off (spec 07 §0): no word of it.
+@export var picker_hint_siege_off: String = "Your hero for the next run.   Esc: close"
 @export var locked_text: String = "Rescue me in the Bedroom"
 ## "Player 1 plays Pip" on a hero another player has (co-op, spec 08 §8).
 @export var taken_text: String = "Player %d plays %s"

@@ -127,6 +127,7 @@ func test_ac108_hero_died_and_evolution_stingers() -> void:
 
 
 func test_ac108_siege_track_gets_busier_each_wave_and_its_stingers() -> void:
+	switch_siege_on()
 	await _wait_for_music()
 	main.town.building_levels = {"toy_box_armory": 1, "lucky_jar": 1}
 	main.town.siege_nights = 0
@@ -152,6 +153,7 @@ func test_ac108_siege_track_gets_busier_each_wave_and_its_stingers() -> void:
 
 
 func test_ac108_a_lost_siege_plays_its_stinger() -> void:
+	switch_siege_on()
 	await _wait_for_music()
 	main.town.building_levels = {"toy_box_armory": 1, "lucky_jar": 1}
 	main.town.siege_nights = 0

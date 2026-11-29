@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §7, AC-83): a siege with every building at its top level and plushies
 ## helping shows all siege visuals at once: turret shots, the Watchtower's pins, the healing
 ## ring, the confetti trap and its pop, the stuffing balls, a knocked-out plushie's dizzy stars,

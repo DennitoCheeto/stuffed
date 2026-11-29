@@ -24,6 +24,7 @@ func _press_e_at_board(town: Town) -> void:
 
 
 func test_ac118_the_corkboard_opens_the_page() -> void:
+	switch_siege_on()
 	main.town.gear.add_pattern("lookout_cap")
 	main.town.gear.stitches["lookout_cap"] = 2
 	main.town.gear.put_on(0, "head", "lookout_cap")

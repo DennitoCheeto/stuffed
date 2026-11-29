@@ -2,7 +2,8 @@ class_name TownBonuses
 extends VBoxContainer
 ## The "Town bonuses" strip under the players' columns on the town loadout page (spec 04b §3.3):
 ## the bought tricks grouped by building (the trick's text shows on hover; Bedroom-only tricks are
-## marked) and the building bonuses in plain words: the totals the next run really uses.
+## marked while the night siege is on) and the building bonuses in plain words: the totals the
+## next run really uses.
 
 const BLOCK_COLUMNS: int = 3
 const BLOCK_WIDTH: float = 380.0
@@ -92,7 +93,7 @@ func _block(building: BuildingDef, bought: Array[TrickDef], texts: LoadoutTexts)
 	for trick: TrickDef in bought:
 		var words: String = trick.display_name
 		var tag: FabricTag
-		if trick.in_siege:
+		if trick.in_siege or not SiegeRules.current().enabled:
 			tag = FabricTag.new(words, UiColors.TAG, UiColors.INK, TAG_SIZE)
 		else:
 			words = "%s (%s)" % [trick.display_name, texts.bedroom_only]

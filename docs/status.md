@@ -10,22 +10,18 @@ _Last updated: 2026-11-29_
 
 - **Accepted by the PO:** M1 - M3.5, and (playtest 2026-11-29) M3.6 town look, M3.7 tricks, M5 heroes,
   M4.5 gear, M6 look & feel, spec 04b loadout view, spec 11 evolutions.
-- **Not accepted:** M4 night siege; being switched off (see below).
-- **Playtest round 2, done, not yet played:** #394 close X on every overlay menu, #395 new dash badge.
+- **Not accepted:** M4 night siege; **switched off** (#396, comes back with its own spec).
+- **Playtest round 2, done, not yet played:** #394 close X on every overlay menu, #395 new dash badge,
+  #396 siege off.
 - `main` is protected (needs **CI passed**); document-only changes skip the game tests.
 
 ## Next step
 
 Milestone **Playtest round 2** (order approved by the PO):
 
-1. **#396 switch the night siege off** (off, not deleted). Spec approved (PO merged PR #406: spec 07 §0, AC-130/131):
-   **implement it next**. The switch goes into `siege_rules.tres`; look at
-   `Main` (start_run, show_end, load_town, _end_siege news), `Town` (calendar, dusk, door, warnings),
-   `TownHints` / `RunHints`, the town dev menu, `TownBonuses` ("Bedroom only") and the hero picker hint
-   (`wardrobe_rules.tres`). Siege tests keep running with the switch on. Read
-   [notes/siege.md](notes/siege.md). `run.gd` was tidied for this (#404, 929 lines).
-2. #397 a catchier music loop, #398 a real aura for the evolved Stuffing Cloud (small spec change).
-3. #399 evolved weapon visuals up to Banana Split's level.
+1. **#397 a catchier music loop** (next), then #398 a real aura for the evolved Stuffing Cloud
+   (small spec change).
+2. #399 evolved weapon visuals up to Banana Split's level.
 - Later: #400 balance (Böbö very slow) after more play.
 
 ## Open points

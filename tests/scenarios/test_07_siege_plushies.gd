@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §4, AC-79, AC-78 Plush Hospital, AC-77 plushies): every plushie living in
 ## town stands by the fort in the siege and throws stuffing balls at zombies in reach (its own
 ## row in the weapon tally). Zombies close by walk to a plushie and knock it out: it sits

@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §6, AC-80): a won siege brings the reward home and damages nothing (knocked-
 ## down buildings pop back up); a lost one damages every building knocked down in the fight and
 ## still brings a consolation haul. The end screen tells how the night went. A damaged building
