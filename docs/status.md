@@ -8,27 +8,30 @@ _Last updated: 2026-11-29_
 
 ## Where we are
 
-- **Accepted by the PO:** M1, M2, M3, M3.5.
-- **Built, playtest pending:** M3.6 town look, M3.7 building tricks, M4 night siege, M5 plushie heroes,
-  M4.5 sewn-on gear, M6 look & feel, the Nov 2026 playtest fixes, spec 04b loadout view,
-  spec 11 every weapon evolves (last merge: #388).
+- **Accepted by the PO:** M1 - M3.5, and (playtest 2026-11-29) M3.6 town look, M3.7 tricks, M5 heroes,
+  M4.5 gear, M6 look & feel, spec 04b loadout view, spec 11 evolutions.
+- **Not accepted:** M4 night siege. The PO is not happy with it (see below).
+- `main` is protected (needs **CI passed**); document-only changes skip the game tests.
 
 ## Next step
 
-- **The PO plays the "latest" build.** Open questions: P-22 … P-44 (in specs 05-11).
-- Proposed by Claude, not decided yet: a limit of one unplayed milestone, and an in-game feedback key
-  (would need a small spec).
+Milestone **Playtest round 2** (proposed order, PO to confirm):
+
+1. #394 close X on every overlay menu, #395 nicer dash display.
+2. #396 switch the night siege off until it has a real purpose: **spec change PR, the PO merges**. No
+   reward worth it, and it blocks normal runs. Saves must not lose anything (damaged buildings, due siege).
+3. #397 a catchier music loop, #398 a real aura for the evolved Stuffing Cloud (small spec change).
+4. #399 evolved weapon visuals up to Banana Split's level.
+- Later: #400 balance (Böbö very slow) after more play.
 
 ## Open points
 
-- First playtest round (2026-11-21) is fixed but not re-checked by the PO: two music tracks at once
-  (#326: if still heard, ask exactly when), boss slips (#327), Stuffing Cloud strength (#329, tune `area`
-  down if too strong, not under ~115), dash display (#330), hit area ring (#339: if still odd, grow
-  `hitbox_radius` in the hero `.tres`).
-- #172 (hero clarity) stays open until the playtest. #332 and #184 look finished but are still open.
-- PO to confirm: the Tricks panel opens with **T** (the spec says E).
-- If late-game stutter comes back, profile the PO's exact weapons.
-- Tune trick and gear prices after the playtest.
+- PO feedback: bosses still slip "sometimes" (fine for now).
+- Not answered yet: two music tracks after the King (#326), hit area ring (#339), base Stuffing Cloud
+  length (#329), P-40 (a new player gets through alone; later).
+- Proposed by Claude, not decided: a limit on unplayed milestones; an in-game feedback key.
+- PO to confirm: the Tricks panel opens with **T** (the spec says E); tricks are "good, keep them".
+- #172, #332 and #184 look finished (readability accepted) but are still open.
 
 ## PO direction
 
