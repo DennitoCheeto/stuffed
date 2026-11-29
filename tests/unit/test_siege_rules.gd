@@ -6,7 +6,6 @@ extends GutTest
 const RULES: SiegeRules = preload("res://data/siege/siege_rules.tres")
 const SAVE: String = "user://test_unit_siege_save.json"
 
-
 ## The siege is switched off in the data (spec 07 §0): these are the rules with the switch on.
 var _was_on: bool = SiegeRules.current().enabled
 
