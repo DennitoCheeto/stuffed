@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §4, AC-78 Toy Box Armory + Watchtower): in the siege the built Armory fires
 ## the hero's starting weapon at nearby zombies (weapon Lv 1 / 3 / 5 by building level) and the
 ## Watchtower fires slow, strong pins at the toughest zombie in range (every 2 s at Lv 1, every

@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §4, §5, AC-77, AC-78 Lucky Jar): in the siege, zombies on their way to the
 ## fort turn to a built building close by and knock at it; a hurt building shows a small health
 ## bar, and at 0 it is knocked down (tipped over) and the horde walks on to the fort. The Lucky

@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §4, §9, AC-78 Snack Bar + Party Shop, AC-82 healing): in the siege the built
 ## Snack Bar heals every hero standing in its ring (3 health per second at Lv 1, 8 at Lv 3; in
 ## co-op both heroes), and the built Party Shop pops confetti every few seconds that hurts the

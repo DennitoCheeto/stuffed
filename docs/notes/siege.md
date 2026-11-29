@@ -1,5 +1,13 @@
 # Night siege
 
+- **Switched off** (#396, spec 07 §0): `enabled = false` in `data/siege/siege_rules.tres`. `SiegeRules`
+  gates the countdown (`warn_if_ready`, `night_passed`, `is_warned`, `is_due`, `end_line`) and
+  `repair_while_off` (called by `Main.load_town`); `Town` hides calendar and warning, `TownDevMenu` its three
+  siege buttons, `TownBonuses` the "Bedroom only" mark, `HeroPicker` uses `picker_hint_siege_off`. **New siege
+  traces need the same gate.** Read the switch as `SiegeRules.current().enabled`: `SIEGE_RULES.enabled` on a
+  `const` preload is fixed when the script compiles, so tests could not flip it. Tests: siege files extend
+  `siege_scenario.gd`, single tests call `switch_siege_on()` (`run_scenario.gd` puts it back), off:
+  `test_14_siege_off.gd`. `tools/benchmark.gd -- --siege` switches it on itself.
 - Siege data (M4-01, spec 07): `SiegeRules` (`data/siege/siege_rules.tres`: trigger, nights, waves, growth, reward,
   consolation, repair share, texts). Countdown = `TownSave.siege_nights` (-1 = no warning, 0 = due; save v5 also
   `sieges_played` / `sieges_won` / `damaged`, `is_damaged(id)`). `night_passed(save)` in `Main.show_end` and when

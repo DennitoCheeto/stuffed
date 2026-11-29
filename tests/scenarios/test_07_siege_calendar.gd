@@ -1,4 +1,4 @@
-extends "res://tests/scenarios/run_scenario.gd"
+extends "res://tests/scenarios/siege_scenario.gd"
 ## Scenario (spec 07 §2, §3, §8, §10, AC-74, AC-81): the moon calendar by the fort door appears
 ## once 2 buildings are built, every finished expedition ticks it down by one (the end screen
 ## says it too), and the town developer menu calls the siege, damages and repairs buildings.

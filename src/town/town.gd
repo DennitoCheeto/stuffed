@@ -458,7 +458,7 @@ func refresh() -> void:
 
 ## The moon calendar shows the nights until the horde (hidden before the first warning).
 func _refresh_calendar() -> void:
-	var nights: int = save.siege_nights
+	var nights: int = save.siege_nights if SiegeRules.current().enabled else -1
 	var slots: int = maxi(SIEGE_RULES.nights_between, SIEGE_RULES.first_nights)
 	calendar.show_nights(nights, slots, SIEGE_RULES.calendar_line(nights))
 	_refresh_dusk()
@@ -466,7 +466,7 @@ func _refresh_calendar() -> void:
 
 ## True when enough buildings stand for the first siege warning but it hasn't appeared yet.
 func _warning_due() -> bool:
-	if SIEGE_RULES.is_warned(save):
+	if not SiegeRules.current().enabled or SIEGE_RULES.is_warned(save):
 		return false
 	return save.rebuilt_count() >= SIEGE_RULES.first_trigger_buildings
 

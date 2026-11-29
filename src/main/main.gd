@@ -243,8 +243,10 @@ func _play_music(track: StringName) -> void:
 ## Recipes page remembers the evolutions in the saved Scrapbook.
 func load_town() -> void:
 	town = SaveStore.read()
-	if town.settle_unfinished_run(MATERIAL_RULES.keep_share_lost, coin_bonus()):
+	var settled: bool = town.settle_unfinished_run(MATERIAL_RULES.keep_share_lost, coin_bonus())
+	if settled:
 		SIEGE_RULES.night_passed(town)
+	if SIEGE_RULES.repair_while_off(town) or settled:
 		SaveStore.write(town)
 	RecipeBook.load_from(town)
 

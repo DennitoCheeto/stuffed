@@ -201,6 +201,7 @@ func _ready_the_town(main: Main) -> void:
 	for id: String in PLUSHIES:
 		main.town.plushies[id] = "in_town"
 	main.town.siege_nights = 0
+	SiegeRules.current().enabled = true
 
 
 ## Gear mode: the Workshop at Lv 3 and player 1 wearing `GEAR`, every piece stitched to Lv 3.
