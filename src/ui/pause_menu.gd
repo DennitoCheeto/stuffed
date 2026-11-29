@@ -18,6 +18,8 @@ var hidden_weapons: Array[StringName] = []
 var settings: SettingsPanel = SettingsPanel.new()
 var cloth: MenuCloth = MenuCloth.new(0.82, 0.35)
 var panel: FeltPanel = FeltPanel.new(1.5)
+## The sewn X in the corner (#394): like Resume.
+var close_button: CloseStitch
 var heading: HandTitle = HandTitle.new("Paused", 64, UiColors.PURPLE, -3.0)
 var resume_button: SewnButton = SewnButton.new("Resume", true, 32)
 var loadout_button: SewnButton = SewnButton.new(LoadoutPage.TEXTS.button)
@@ -49,6 +51,7 @@ func _ready() -> void:
 	]
 	for button: SewnButton in buttons:
 		column.add_child(button)
+	close_button = panel.add_close(close)
 	recipes_page.visible = false
 	add_child(recipes_page)
 	recipes_page.back_pressed.connect(_show_main)

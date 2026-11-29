@@ -16,6 +16,8 @@ const HIGHLIGHT_COLOR: Color = UiColors.PURPLE
 var rows: Array[RecipeRow] = []
 var panel: FeltPanel = FeltPanel.new(-1.0)
 var back_button: SewnButton = SewnButton.new("Back", true)
+## The sewn X in the corner (#394): like Back.
+var close_button: CloseStitch
 var motion: ScreenMotion = ScreenMotion.new()
 
 var _list: VBoxContainer = VBoxContainer.new()
@@ -36,6 +38,7 @@ func _init() -> void:
 	back_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	back_button.pressed.connect(back_pressed.emit)
 	column.add_child(back_button)
+	close_button = panel.add_close(back_pressed.emit)
 
 
 ## Fills the rows from `pool`'s evolutions (not those of `hidden` weapons: their hero isn't
