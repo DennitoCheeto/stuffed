@@ -126,3 +126,77 @@ func test_a_deck_fades_layers_towards_the_intensity() -> void:
 	assert_eq(deck.layer_volume(drum), 1.0, "in")
 	assert_eq(deck.layer_volume(track.layers.size() - 1), 0.0, "full layers still wait")
 	assert_true(deck.players[0].stream.loop_mode == AudioStreamWAV.LOOP_FORWARD, "clips loop")
+
+
+func _tune(steps: String, instrument: MusicLayer.Instrument) -> MusicLayer:
+	var layer: MusicLayer = MusicLayer.new()
+	layer.instrument = instrument
+	layer.steps = steps
+	layer.scale = true
+	return layer
+
+
+func _seconds_of_sound(samples: PackedFloat32Array) -> float:
+	var last: int = 0
+	for i: int in samples.size():
+		if absf(samples[i]) > 0.005:
+			last = i
+	return float(last) / Synth.RATE
+
+
+func test_a_tune_layer_plays_the_steps_of_the_key() -> void:
+	var track: MusicTrack = MusicTrack.new()
+	track.roots = [53]
+	track.key_root = 57
+	track.key_minor = true
+	var tune: MusicLayer = _tune("0", MusicLayer.Instrument.PULSE)
+	assert_eq(track.notes_for(tune, 0, "0"), PackedInt32Array([57]), "0 is the key note (A)")
+	assert_eq(track.notes_for(tune, 0, "2"), PackedInt32Array([60]), "2 is the minor third (C)")
+	assert_eq(track.notes_for(tune, 0, "7"), PackedInt32Array([69]), "7 is an octave up")
+	assert_eq(track.notes_for(tune, 0, "9"), PackedInt32Array([72]), "and on up the key")
+	assert_eq(track.notes_for(tune, 0, "-"), PackedInt32Array(), "a hold starts no note")
+	track.key_minor = false
+	assert_eq(track.notes_for(tune, 0, "2"), PackedInt32Array([61]), "major third in a major key")
+	tune.octave = 12
+	assert_eq(track.notes_for(tune, 0, "0"), PackedInt32Array([69]), "octave moves the tune")
+	var chord_tone: MusicLayer = MusicLayer.new()
+	chord_tone.steps = "2"
+	assert_eq(track.notes_for(chord_tone, 0, "2"), PackedInt32Array([60]), "old layers: F's fifth")
+
+
+func test_held_notes_ring_longer_and_rests_cut_them() -> void:
+	var track: MusicTrack = MusicTrack.new()
+	track.roots = [57]
+	var short: MusicLayer = _tune("0...............", MusicLayer.Instrument.PULSE)
+	var held: MusicLayer = _tune("0-------........", MusicLayer.Instrument.PULSE)
+	assert_eq(held.held_steps(0), 7)
+	assert_eq(short.held_steps(0), 0)
+	var short_sound: float = _seconds_of_sound(MusicRender.render_layer(track, short))
+	var held_sound: float = _seconds_of_sound(MusicRender.render_layer(track, held))
+	assert_lt(short_sound, track.step_seconds() * 1.5, "a single step is short")
+	assert_almost_eq(held_sound, track.step_seconds() * 8.0, track.step_seconds(), "held 8 steps")
+
+
+func test_swing_plays_every_second_step_a_bit_late() -> void:
+	var track: MusicTrack = MusicTrack.new()
+	track.bpm = 120.0
+	assert_eq(track.step_start(1), track.step_seconds(), "straight without swing")
+	track.swing = 0.2
+	assert_eq(track.step_start(2), 2.0 * track.step_seconds(), "the beat stays on time")
+	var late: float = 1.2 * track.step_seconds()
+	assert_almost_eq(track.step_start(1), late, 0.0001, "the off-step is late")
+
+
+func test_the_run_has_a_real_tune_and_a_clap() -> void:
+	var run: MusicTrack = RULES.track(&"run")
+	var tunes: Array[MusicLayer] = []
+	var has_clap: bool = false
+	for layer: MusicLayer in run.layers:
+		if layer.scale:
+			tunes.append(layer)
+		has_clap = has_clap or layer.instrument == MusicLayer.Instrument.CLAP
+	assert_eq(tunes.size(), 2, "the hook: a bell from the start, the pulse lead at full")
+	assert_eq(tunes[0].level, 0, "the tune is there from the start")
+	assert_eq(tunes[1].level, 2, "the lead joins at full intensity")
+	assert_true(has_clap, "a clap on two and four")
+	assert_gt(run.swing, 0.0, "bouncy")
