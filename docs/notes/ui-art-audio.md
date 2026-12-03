@@ -171,6 +171,12 @@
   endless track; the siege calls `music.follow_wave(index)`). Main plays `siege` and the siege won/lost stingers.
   Scenario tests wait for `MusicPlayer.is_ready(id)` (render takes a few seconds after the first boot).
   Unit test `test_music.gd` checks no track clips at full intensity (sum of layers × loudness < 1).
+- Catchy run theme (#397): a `scale` layer reads digits/letters `0-9a-e` as steps of the track's key (`key_root`,
+  `key_minor`), so tunes are not limited to chord tones; `-` holds a note (only the `PULSE` lead uses it: bell and
+  lead fade anyway, and long holds made renders slow). `swing` delays every odd step. New instruments go at the
+  **end** of `MusicLayer.Instrument` (`PULSE` chip lead, `CLAP`; .tres store the number). Render cost is per
+  sample: an off-beat `CHORDS` stab layer took 3 s, so the run uses cheap `LEAD` plinks; run/endless now render
+  in ~4 s each on a worker. `endless.tres` is the run's layers at level 0: change both together.
 - Sound pass (M6-05, spec 10 §4.2, AC-109): play rules in `data/audio/sfx_rules.tres` (`SfxRules`: `voices` per
   sound, `default_voices`, `starts_per_frame` = 2 new starts of one sound per frame, `varied` sounds get wider pitch
   + up to `varied_volume_db` quieter, `pitch_overrides` keeps the XP chain clean). `Sfx` counts a voice busy from

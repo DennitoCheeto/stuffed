@@ -4,7 +4,7 @@
 > work (no separate status PRs). Technical notes go into [docs/notes/](notes/README.md), finished work
 > stays in git, issues and PRs; the old log is in [docs/history.md](history.md).
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-03_
 
 ## Where we are
 
@@ -12,15 +12,14 @@ _Last updated: 2026-11-29_
   M4.5 gear, M6 look & feel, spec 04b loadout view, spec 11 evolutions.
 - **Not accepted:** M4 night siege; **switched off** (#396, comes back with its own spec).
 - **Playtest round 2, done, not yet played:** #394 close X on every overlay menu, #395 new dash badge,
-  #396 siege off.
+  #396 siege off, #397 catchy run music (new tune, clap, chip lead at 5:00).
 - `main` is protected (needs **CI passed**); document-only changes skip the game tests.
 
 ## Next step
 
 Milestone **Playtest round 2** (order approved by the PO):
 
-1. **#397 a catchier music loop** (next), then #398 a real aura for the evolved Stuffing Cloud
-   (small spec change).
+1. **#398 a real aura for the evolved Stuffing Cloud** (next, small spec change).
 2. #399 evolved weapon visuals up to Banana Split's level.
 - Later: #400 balance (Böbö very slow) after more play.
 

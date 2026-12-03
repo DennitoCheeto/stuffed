@@ -5,27 +5,30 @@
 
 [sub_resource type="Resource" id="Resource_layer_1"]
 script = ExtResource("2_layer")
-instrument = 5
-steps = "0.1.2.3.2.1.2.1."
-octave = 0
-volume = 0.26
+instrument = 4
+steps = "x..............."
+octave = -12
+volume = 0.14
 level = 0
+scale = false
 
 [sub_resource type="Resource" id="Resource_layer_2"]
 script = ExtResource("2_layer")
 instrument = 3
-steps = "x...x...x...x..."
+steps = "0.....0.....0.0."
 octave = -24
 volume = 0.3
 level = 0
+scale = false
 
 [sub_resource type="Resource" id="Resource_layer_3"]
 script = ExtResource("2_layer")
-instrument = 4
-steps = "x..............."
-octave = -12
-volume = 0.16
+instrument = 6
+steps = "4--4--7-6-4---3-2--2--5-4-2---0-4--4--7-9-7---6-6---5-4-3---1---4--4--7-6-4---3-2--2--5-4-2---0-1--1--4-3-1-----8-7-8---4-------"
+octave = 12
+volume = 0.2
 level = 0
+scale = true
 
 [sub_resource type="Resource" id="Resource_layer_4"]
 script = ExtResource("2_layer")
@@ -34,43 +37,70 @@ steps = "X...x...X...x..."
 octave = 0
 volume = 0.45
 level = 0
+scale = false
 
 [sub_resource type="Resource" id="Resource_layer_5"]
 script = ExtResource("2_layer")
 instrument = 2
 steps = "..x...x...x...x."
 octave = 0
-volume = 0.18
+volume = 0.16
 level = 0
+scale = false
 
 [sub_resource type="Resource" id="Resource_layer_6"]
 script = ExtResource("2_layer")
-instrument = 1
+instrument = 8
 steps = "....X.......X..."
 octave = 0
-volume = 0.28
+volume = 0.3
 level = 0
+scale = false
 
 [sub_resource type="Resource" id="Resource_layer_7"]
 script = ExtResource("2_layer")
 instrument = 5
-steps = "4...5...6.5.4...3...4...5...2..."
-octave = 12
-volume = 0.22
+steps = "..3...4...5...4."
+octave = 0
+volume = 0.1
 level = 0
+scale = false
 
 [sub_resource type="Resource" id="Resource_layer_8"]
 script = ExtResource("2_layer")
-instrument = 3
-steps = "..x...x...x...x."
-octave = -12
-volume = 0.16
+instrument = 7
+steps = "4--4--7-6-4---3-2--2--5-4-2---0-4--4--7-9-7---6-6---5-4-3---1---4--4--7-6-4---3-2--2--5-4-2---0-1--1--4-3-1-----8-7-8---4-------"
+octave = 12
+volume = 0.17
 level = 0
+scale = true
+
+[sub_resource type="Resource" id="Resource_layer_9"]
+script = ExtResource("2_layer")
+instrument = 3
+steps = "..3...3...3...3."
+octave = -12
+volume = 0.14
+level = 0
+scale = false
+
+[sub_resource type="Resource" id="Resource_layer_10"]
+script = ExtResource("2_layer")
+instrument = 2
+steps = "x..............."
+octave = 0
+volume = 0.1
+level = 0
+scale = false
 
 [resource]
 script = ExtResource("1_track")
 id = &"endless"
-bpm = 134.0
-roots = PackedInt32Array(57, 53, 48, 55, 57, 53, 50, 52)
-layers = Array[ExtResource("2_layer")]([SubResource("Resource_layer_1"), SubResource("Resource_layer_2"), SubResource("Resource_layer_3"), SubResource("Resource_layer_4"), SubResource("Resource_layer_5"), SubResource("Resource_layer_6"), SubResource("Resource_layer_7"), SubResource("Resource_layer_8")])
+bpm = 136.0
+roots = PackedInt32Array(57, 53, 48, 55, 57, 53, 55, 52)
+minor_roots = PackedInt32Array(9, 2)
+key_root = 57
+key_minor = true
+swing = 0.12
+layers = Array[ExtResource("2_layer")]([SubResource("Resource_layer_1"), SubResource("Resource_layer_2"), SubResource("Resource_layer_3"), SubResource("Resource_layer_4"), SubResource("Resource_layer_5"), SubResource("Resource_layer_6"), SubResource("Resource_layer_7"), SubResource("Resource_layer_8"), SubResource("Resource_layer_9"), SubResource("Resource_layer_10")])
 loops = true
