@@ -15,7 +15,7 @@ var _swell: float = 0.0
 
 
 func _init() -> void:
-	ProjectileLook.apply(self, ProjectileLook.CLOUD)
+	ProjectileLook.apply(self, _part())
 	_base_scale = scale
 	modulate.a = OPACITY
 
@@ -46,7 +46,17 @@ func radius() -> float:
 	return weapon.current().area
 
 
+## The felt part this cloud shows (the evolved Comfy Cloud has its own).
+func _part() -> StringName:
+	return ProjectileLook.CLOUD
+
+
+## How much bigger than its size the cloud is right now, besides the puff swell (1 = at rest).
+func _breath() -> float:
+	return 1.0
+
+
 func _follow() -> void:
 	global_position = weapon.origin()
 	var factor: float = radius() / ProjectileLook.CLOUD_RADIUS
-	scale = _base_scale * factor * (1.0 + _swell)
+	scale = _base_scale * factor * _breath() * (1.0 + _swell)

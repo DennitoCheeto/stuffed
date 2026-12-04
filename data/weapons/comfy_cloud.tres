@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="WeaponStats" load_steps=8 format=3]
+[gd_resource type="Resource" script_class="WeaponStats" load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/weapons/weapon_stats.gd" id="1_stats"]
 [ext_resource type="Script" path="res://src/weapons/weapon_level.gd" id="2_level"]
 [ext_resource type="Script" path="res://src/weapons/comfy_cloud.gd" id="3_behaviour"]
 [ext_resource type="Script" path="res://src/weapons/shot_look.gd" id="4_look"]
 [ext_resource type="Script" path="res://src/weapons/comfy_fluff.gd" id="5_fluff"]
+[ext_resource type="Script" path="res://src/weapons/comfy_aura.gd" id="6_aura"]
 
 [sub_resource type="Resource" id="Resource_level1"]
 script = ExtResource("2_level")
@@ -17,7 +18,7 @@ pierce = 0
 area = 180.0
 duration = 0.0
 spread_degrees = 0.0
-card_text = "A bigger cloud that leaves a trail of fluff behind you; zombies it pops mend you."
+card_text = "A comfy aura that breathes out a wave every few seconds, pushing zombies back; leaves a fluff trail, and pops mend you."
 
 [sub_resource type="Resource" id="Resource_look"]
 script = ExtResource("4_look")
@@ -48,6 +49,29 @@ mend_seconds = 0.6
 mend_rise = 30.0
 mend_size = 5.0
 
+[sub_resource type="Resource" id="Resource_aura"]
+script = ExtResource("6_aura")
+wave_every = 2.5
+wave_reach = 1.4
+wave_seconds = 0.35
+wave_damage = 20.0
+wave_push = 160.0
+wave_sound = &"comfy_wave"
+wave_color = Color(0.96, 0.92, 0.83, 0.55)
+wave_width = 10.0
+wave_tufts = 12
+wave_tuft_size = 14.0
+breath_swell = 0.05
+breath_seconds = 1.0
+seam_dashes = 32
+seam_width = 3.0
+seam_color = Color(0.86, 0.78, 0.62, 0.7)
+seam_turn = 0.25
+tufts = 6
+tuft_size = 16.0
+tuft_turn = -0.6
+tuft_opacity = 0.6
+
 [resource]
 script = ExtResource("1_stats")
 sound = &"comfy"
@@ -62,4 +86,5 @@ hit_radius = 0.0
 evolved_from = &"stuffing_cloud"
 shot_look = SubResource("Resource_look")
 comfy_fluff = SubResource("Resource_fluff")
+comfy_aura = SubResource("Resource_aura")
 levels = Array[ExtResource("2_level")]([SubResource("Resource_level1")])

@@ -43,6 +43,7 @@ const LENGTHS: Dictionary[StringName, float] = {
 	&"bowling": 0.24,
 	&"strike": 0.3,
 	&"comfy": 0.4,
+	&"comfy_wave": 0.5,
 	&"hopscotch": 0.3,
 	&"lasso": 0.26,
 	&"lasso_rope": 0.5,

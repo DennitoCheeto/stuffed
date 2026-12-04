@@ -227,3 +227,14 @@ func test_the_heartbeat_is_softer_than_enemy_danger() -> void:
 	assert_true(SfxBank.LENGTHS.has(heartbeat), "the heartbeat is made in code")
 	assert_gt(_loudness(heartbeat), 0.0)
 	assert_lt(_loudness(heartbeat), quietest_danger, "softer than danger")
+
+
+## Spec 11 §4.3b: the Comfy Cloud's wave "whoomph" stays softer than enemy danger.
+func test_the_comfy_wave_is_softer_than_enemy_danger() -> void:
+	var quietest_danger: float = INF
+	for sound: StringName in DANGER:
+		quietest_danger = minf(quietest_danger, _loudness(sound))
+	var wave: StringName = (
+		(load("res://data/weapons/comfy_cloud.tres") as WeaponStats).comfy_aura.wave_sound
+	)
+	assert_lt(_loudness(wave), quietest_danger, "the wave is softer than danger")
