@@ -20,8 +20,13 @@ _Last updated: 2026-12-04_
 
 Milestone **Playtest round 2** (order approved by the PO):
 
-1. **#399 evolved weapon visuals** up to Banana Split's level (next: show the PO a look proposal with
-   in-game screenshots first, then build).
+1. **#399 evolved weapon visuals** up to Banana Split's level: look board approved 2026-12-04
+   (https://claude.ai/artifact/5r9aTztA3XhcsPpnwXwpxc), spec 11 §4.7 (spec PR, PO merges). Build in order:
+   **#411** Lasso / Bowling / Cradle, **#412** Pincushion / Storm / Snow Day, **#413** Hopscotch / Unzipper /
+   Yarn Bomb / Bear Slam. Comfy Cloud waits for the PO's playtest of #398. Screenshot recipe: scratch
+   `extends SceneTree` that starts a run like `tools/benchmark.gd`, removes Banane's weapons, adds one
+   evolution, spawns ~70 high-health shamblers 130-430 px away and saves `root.get_texture().get_image()`
+   at a few times (windowed console exe, not `--headless`).
 - Later: #400 balance (Böbö very slow) after more play.
 
 ## Open points
