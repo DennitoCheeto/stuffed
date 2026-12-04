@@ -81,6 +81,24 @@ evolved weapon's `.tres` (rule 8); these are first guesses for the playtest.
   **1 health**, at most **4 health per second**. Only the cloud's own hero is mended (co-op).
 - *Plays differently:* you run loops so the zombies chase you through your own trail.
 
+#### 4.3b Comfy Cloud v2: a real aura (playtest round 2, #398)
+
+PO playtest 2026-11-29: *"it does not change the main attack, it only adds small clouds behind the hero; I
+expected a cooler aura effect."* The cloud itself now changes:
+
+- **Aura look:** the evolved cloud gets its **own look** instead of the base cloud scaled up: a soft cream aura
+  with a **sewn dashed seam** around its edge that slowly turns, **6 fluff tufts** circling along the edge, and a
+  gentle **breathing** (swells a little in and out about once a second). It stays as see-through as the base
+  cloud and uses no danger colours (rule 9).
+- **New: comfy wave.** Every **2.5 s** the aura breathes out: a soft ring of fluff rolls from the hero out to
+  **1.4× the cloud's radius** (252 px) in **0.35 s**. Every zombie it passes is hit **once** for **20 damage** and
+  **pushed back** (strong push, 160). Bosses take the damage but are never pushed (as Lasso Lash, §4.5). A soft
+  "whoomph" plays with each wave, quieter than zombie sounds.
+- **Unchanged:** the cloud's steady puffs (radius 180, damage 8, every 0.3 s), the fluff trail and the mend.
+- All new numbers live in the evolved weapon's `.tres` (first guesses, tuned in the next playtest).
+- *Plays differently:* a protective bubble. Every few seconds the crowd gets bounced back out, which gives you
+  room to breathe and pulls them through the trail again.
+
 ### 4.4 Hopscotch Mortar (Thimble Mortar + Big Spool)
 
 - **Stronger:** damage 24 (was 20), blast 64 (was 54), every 1.8 s (was 2.0), still 3 thimbles.
@@ -173,6 +191,8 @@ id goes into `hints_seen`. Test: the Scrapbook save/reload test covers a new evo
   the pool has an evolution**.
 - **AC-128** The `evolution_how` hint shows the first time a weapon is maxed without its partner, once per save.
 - **AC-129** The new visuals pass the colour sweeps; the benchmark stays within §10.
+- **AC-130** (#398) The evolved Comfy Cloud has its own aura look (turning seam, circling tufts, breathing) and
+  every 2.5 s sends out a comfy wave that hits each zombie it passes once and pushes it back; bosses are not pushed.
 - **P-43** (playtest) I now max any weapon, not just the six that used to evolve.
 - **P-44** (playtest) Each of the six new evolutions made me play a bit differently.
 
@@ -185,6 +205,8 @@ id goes into `hints_seen`. Test: the Scrapbook save/reload test covers a new evo
    easy.
 4. Names: Cat's Cradle, Bowling Buttons, Comfy Cloud, Hopscotch Mortar, Lasso Lash, Unzipper? **Yes** (rename any you
    don't like, it's one line of data each).
+5. (#398) Comfy wave every 2.5 s, 20 damage, out to 1.4× the cloud, and the fluff trail stays? **Yes**: the wave is
+   the big visible change, the trail keeps the "run loops" idea.
 
 ## 13. Not in this spec
 
