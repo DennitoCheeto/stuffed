@@ -23,11 +23,11 @@ card_text = "Longer, harder lashes; every 3rd one ropes the toughest zombie and 
 script = ExtResource("4_look")
 part = &"shot/lasso"
 size = 1.1
-trail_color = Color(0.9, 0.86, 0.98, 0.45)
-trail_amount = 8
-trail_seconds = 0.3
-flash_color = Color(0.92, 0.88, 1, 0.5)
-flash_radius = 22.0
+trail_color = Color(0.97, 0.92, 0.62, 0.5)
+trail_amount = 14
+trail_seconds = 0.35
+flash_color = Color(0.98, 0.93, 0.6, 0.6)
+flash_radius = 26.0
 
 [sub_resource type="Resource" id="Resource_lasso"]
 script = ExtResource("5_lasso")
@@ -42,11 +42,18 @@ throw_reach = 360.0
 snip_factor = 3.0
 rope_sound = &"lasso_rope"
 snip_sound = &"lasso_snip"
-rope_color = Color(0.93, 0.9, 0.98, 0.75)
-rope_width = 3.0
-streak_length = 50.0
-streak_width = 8.0
-streak_color = Color(0.95, 0.93, 0.99, 0.45)
+rope_color = Color(0.88, 0.69, 0.25, 0.85)
+rope_width = 5.0
+loop_gap = 4.0
+swirl_spots = 12
+streak_color = Color(0.95, 0.85, 0.5, 0.55)
+lash_pops = 5
+snip_pop_radius = 48.0
+snip_stars = 7
+snip_star_radius = 18.0
+snip_star_speed = 170.0
+snip_seconds = 0.45
+snip_color = Color(0.98, 0.93, 0.6, 0.75)
 
 [resource]
 script = ExtResource("1_stats")

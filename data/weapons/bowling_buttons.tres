@@ -21,12 +21,12 @@ card_text = "9 big buttons; zombies they hit tumble back and bowl over the zombi
 [sub_resource type="Resource" id="Resource_look"]
 script = ExtResource("4_look")
 part = &"shot/bowling_button"
-size = 1.3
-trail_color = Color(0.85, 0.89, 1, 0.45)
+size = 2.0
+trail_color = Color(0.7, 0.77, 1, 0.5)
 trail_amount = 8
 trail_seconds = 0.25
-flash_color = Color(0.9, 0.93, 1, 0.5)
-flash_radius = 22.0
+flash_color = Color(0.75, 0.81, 1, 0.6)
+flash_radius = 26.0
 
 [sub_resource type="Resource" id="Resource_bowling"]
 script = ExtResource("5_bowling")
@@ -39,7 +39,14 @@ strike_count = 3
 strike_sound = &"strike"
 streak_length = 40.0
 streak_width = 7.0
-streak_color = Color(0.97, 0.95, 0.9, 0.45)
+streak_color = Color(0.49, 0.58, 0.95, 0.55)
+strike_stars = 6
+strike_star_radius = 15.0
+strike_star_speed = 150.0
+strike_seconds = 0.4
+strike_color = Color(0.78, 0.83, 1, 0.75)
+floor_seconds = 0.5
+floor_roll = 26.0
 
 [resource]
 script = ExtResource("1_stats")
