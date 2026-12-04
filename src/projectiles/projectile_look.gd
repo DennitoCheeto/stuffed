@@ -37,6 +37,8 @@ const BEAR_PAW: StringName = &"shot/bear_paw"
 const CRADLE_YARN: StringName = &"shot/cradle_yarn"
 const BOWLING_BUTTON: StringName = &"shot/bowling_button"
 const COMFY_PUFF: StringName = &"shot/comfy_puff"
+const COMFY_AURA: StringName = &"shot/comfy_aura"
+const COMFY_TUFT: StringName = &"shot/comfy_tuft"
 const HOPSCOTCH_THIMBLE: StringName = &"shot/hopscotch_thimble"
 const LASSO: StringName = &"shot/lasso"
 const UNZIPPER: StringName = &"shot/unzipper"
@@ -144,6 +146,10 @@ const BOWLING_BUTTON_COLOR: Color = Color("#a9b9f2")
 const BOWLING_HOLE_COLOR: Color = Color("#55639e")
 ## Comfy Cloud (spec 11 §4.3): a pale sky-blue fluff puff for its trail.
 const COMFY_PUFF_COLOR: Color = Color("#dfe9f6")
+## Comfy Cloud v2 (spec 11 §4.3b): a soft cream aura with a lighter middle, and cream fluff tufts.
+const COMFY_AURA_COLOR: Color = Color("#efe4cc")
+const COMFY_AURA_MIDDLE_COLOR: Color = Color("#f6efdf")
+const COMFY_TUFT_COLOR: Color = Color("#f3ead6")
 ## Hopscotch Mortar (spec 11 §4.4): a bigger mint thimble with deeper dimples.
 const HOPSCOTCH_COLOR: Color = Color("#b4dccf")
 const HOPSCOTCH_DOT_COLOR: Color = Color("#6c968a")
@@ -186,6 +192,8 @@ static func make_parts() -> Dictionary[StringName, FeltPiece]:
 		CRADLE_YARN: _yarn(CRADLE_YARN_COLOR, CRADLE_STRAND_COLOR),
 		BOWLING_BUTTON: _button(BOWLING_BUTTON_COLOR, BOWLING_HOLE_COLOR),
 		COMFY_PUFF: _cloud(COMFY_PUFF_COLOR),
+		COMFY_AURA: _aura(),
+		COMFY_TUFT: _cloud(COMFY_TUFT_COLOR),
 		HOPSCOTCH_THIMBLE: _thimble(HOPSCOTCH_COLOR, HOPSCOTCH_DOT_COLOR),
 		LASSO: _lasso(),
 		UNZIPPER: _zipper(UNZIPPER_COLOR, UNZIPPER_TEETH_COLOR),
@@ -341,6 +349,16 @@ static func _cloud(color: Color = CLOUD_COLOR) -> FeltPiece:
 		var at: Vector2 = Vector2.from_angle(TAU * i / 7.0) * radius * 0.62
 		cloud.add_layer(FeltShapes.circle(at, radius * 0.36), color.lightened(0.15))
 	return cloud
+
+
+## The Comfy Cloud's aura: a soft round cushion with a lighter middle; fills CLOUD_RADIUS.
+static func _aura() -> FeltPiece:
+	var aura: FeltPiece = FeltPiece.new()
+	var radius: float = CLOUD_RADIUS * UNITS
+	aura.polygon = FeltShapes.circle(Vector2.ZERO, radius, 48)
+	aura.color = COMFY_AURA_COLOR
+	aura.add_layer(FeltShapes.circle(Vector2.ZERO, radius * 0.62, 40), COMFY_AURA_MIDDLE_COLOR)
+	return aura
 
 
 static func _yarn(color: Color = YARN_COLOR, strand_color: Color = YARN_STRAND_COLOR) -> FeltPiece:

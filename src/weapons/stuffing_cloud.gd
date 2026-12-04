@@ -25,6 +25,11 @@ func _cloud(shots: ProjectileManager) -> CloudProjectile:
 	var mine: Array[Projectile] = shots.fired_by(self)
 	if not mine.is_empty():
 		return mine[0] as CloudProjectile
-	var cloud: CloudProjectile = shots.spawn(CloudProjectile) as CloudProjectile
+	var cloud: CloudProjectile = shots.spawn(_cloud_kind()) as CloudProjectile
 	cloud.launch(self)
 	return cloud
+
+
+## The cloud's shot class (the evolved Comfy Cloud has its own look).
+func _cloud_kind() -> GDScript:
+	return CloudProjectile

@@ -16,6 +16,7 @@ static func voice(sound: StringName) -> Callable:
 		&"comfy": _comfy,
 		&"hopscotch": _hopscotch,
 		&"sting_comfy": _sting_comfy,
+		&"comfy_wave": _comfy_wave,
 		&"sting_hopscotch": _sting_hopscotch,
 		&"lasso": _lasso,
 		&"lasso_rope": _lasso_rope,
@@ -100,6 +101,14 @@ static func _comfy(t: float) -> float:
 	breath *= sin(PI * minf(t / 0.4, 1.0))
 	var hum: float = Synth.sine(Synth.midi_hz(52.0) * t) * sin(PI * minf(t / 0.4, 1.0))
 	return 0.12 * breath + 0.05 * hum
+
+
+## The comfy wave (spec 11 §4.3b): a soft, low "whoomph" of air, like a pillow shaken out.
+static func _comfy_wave(t: float) -> float:
+	var swell: float = minf(t / 0.08, 1.0) * exp(-7.0 * maxf(t - 0.08, 0.0))
+	var air: float = Synth.noise(t) * Synth.sine(Synth.sweep(t, 260.0, 90.0, 0.4))
+	var body: float = Synth.sine(Synth.sweep(t, 140.0, 70.0, 0.4))
+	return (0.14 * air + 0.16 * body) * swell
 
 
 ## Hopscotch Mortar: the mortar's hollow "thoonk", then a light little hop note.

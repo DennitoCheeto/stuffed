@@ -55,6 +55,8 @@ extends Resource
 @export var zombie_bowling: ZombieBowling
 ## Comfy Cloud only: its fluff trail and the mend (spec 11 §4.3; null = none).
 @export var comfy_fluff: ComfyFluff
+## Comfy Cloud only: its aura look and the comfy wave (spec 11 §4.3b; null = none).
+@export var comfy_aura: ComfyAura
 ## Hopscotch Mortar only: its thimbles hop onward after landing (spec 11 §4.4; null = none).
 @export var hopscotch: HopscotchHops
 ## Lasso Lash only: it ropes, swings and throws a zombie (spec 11 §4.5; null = none).

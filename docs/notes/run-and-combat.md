@@ -142,6 +142,15 @@
   Scenario tests disable `run.pickups` so the cloud's kills don't open level-ups. Scrapbook grid is now
   6 columns (`ScrapbookBook.COLUMNS`): 22 weapon tiles in 5 rows ran off the screen; 6 × 4 fits 24.
   Test: `test_12_comfy_and_hopscotch.gd`.
+- Comfy Cloud v2 aura (#398, spec 11 §4.3b, AC-130): numbers in `WeaponStats.comfy_aura` (`ComfyAura`).
+  `ComfyCloud.aura` (`CloudAura`, top-level helper node, name `CloudAura.NAME`): `breath()`, `radius()`,
+  `breathe_out()` (starts a wave now), `is_waving()`, `wave_radius()`, `wave_reach()`, counts `waves`,
+  `wave_hits`. The wave hits each zombie once per wave (`_hit` ids) and never pushes `is_boss()`. Seam =
+  one `draw_multiline`, wave band one `draw_arc`, tufts pooled sprites of `ProjectileLook.COMFY_TUFT`.
+  The body is `ComfyAuraProjectile` (part `COMFY_AURA`; `StuffingCloud._cloud_kind()`,
+  `CloudProjectile._part()` / `_breath()` hooks). Sound `comfy_wave` (`EvolvedSfx`). Bosses have
+  `knockback_taken = 0` anyway: the boss test raises it to prove the wave's own rule.
+  Test: `test_12_comfy_aura.gd`.
 - Lasso Lash + Unzipper (Evo-3 #381, spec 11 §4.5-4.6, AC-120/125/126): numbers in
   `WeaponStats.lasso_throw` (`LassoThrow`) and `zipper_sweep` (`ZipperSweep`). `LassoLash.rope`
   (`LassoRope`: `rope_in(direction)`, `phase` IDLE / SWING / THROW, `roped`, `release()`,
