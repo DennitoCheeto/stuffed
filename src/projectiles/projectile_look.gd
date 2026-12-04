@@ -138,12 +138,12 @@ const SNOWMAN_SCARF_COLOR: Color = Color("#9fcdeb")
 ## Bear Slam (spec 10 §3): a bigger honey-cream paw swipe.
 const BEAR_PAW_COLOR: Color = Color("#f2e2bd")
 const BEAR_PAW_CLAW_COLOR: Color = Color("#a49882")
-## Cat's Cradle (spec 11 §4.1): a bigger lilac yarn ball.
-const CRADLE_YARN_COLOR: Color = Color("#d9b0f0")
-const CRADLE_STRAND_COLOR: Color = Color("#8e66b4")
-## Bowling Buttons (spec 11 §4.2): a periwinkle button with dark blue holes.
-const BOWLING_BUTTON_COLOR: Color = Color("#a9b9f2")
-const BOWLING_HOLE_COLOR: Color = Color("#55639e")
+## Cat's Cradle (spec 11 §4.1, §4.7): a big violet yarn ball.
+const CRADLE_YARN_COLOR: Color = Color("#b873ee")
+const CRADLE_STRAND_COLOR: Color = Color("#7a45a8")
+## Bowling Buttons (spec 11 §4.2, §4.7): a cornflower-blue button with deep blue holes.
+const BOWLING_BUTTON_COLOR: Color = Color("#7d93f2")
+const BOWLING_HOLE_COLOR: Color = Color("#3e4f9e")
 ## Comfy Cloud (spec 11 §4.3): a pale sky-blue fluff puff for its trail.
 const COMFY_PUFF_COLOR: Color = Color("#dfe9f6")
 ## Comfy Cloud v2 (spec 11 §4.3b): a soft cream aura with a lighter middle, and cream fluff tufts.
@@ -153,9 +153,14 @@ const COMFY_TUFT_COLOR: Color = Color("#f3ead6")
 ## Hopscotch Mortar (spec 11 §4.4): a bigger mint thimble with deeper dimples.
 const HOPSCOTCH_COLOR: Color = Color("#b4dccf")
 const HOPSCOTCH_DOT_COLOR: Color = Color("#6c968a")
-## Lasso Lash (spec 11 §4.5): a lilac thread crescent with a lasso loop at its tip.
-const LASSO_COLOR: Color = Color("#c6b6ec")
-const LASSO_LOOP_COLOR: Color = Color("#8b79c2")
+## Lasso Lash (spec 11 §4.5, §4.7): a thick rope-gold crescent, twisted like a rope, with a big
+## lasso loop at its tip.
+const LASSO_COLOR: Color = Color("#e0b040")
+const LASSO_TWIST_COLOR: Color = Color("#b48a2c")
+const LASSO_LOOP_COLOR: Color = Color("#c79a35")
+## How thick the rope crescent is in the middle (share of its radius), and its twist marks.
+const LASSO_THICKNESS: float = 0.32
+const LASSO_TWISTS: int = 12
 ## Unzipper (spec 11 §4.6): a sea-green zipper with pale teeth.
 const UNZIPPER_COLOR: Color = Color("#8fd1c1")
 const UNZIPPER_TEETH_COLOR: Color = Color("#e4f5f0")
@@ -493,8 +498,9 @@ static func _burst() -> FeltPiece:
 	return burst
 
 
-## A crescent of thread around the pivot, centred on +x, WHIP_ARC wide; thickest in the middle.
-static func _whip(color: Color = WHIP_COLOR) -> FeltPiece:
+## A crescent of thread around the pivot, centred on +x, WHIP_ARC wide; thickest in the middle
+## (`thickness`: share of the radius there).
+static func _whip(color: Color = WHIP_COLOR, thickness: float = 0.2) -> FeltPiece:
 	var whip: FeltPiece = FeltPiece.new()
 	whip.soft = false
 	var radius: float = WHIP_RADIUS * UNITS
@@ -505,7 +511,7 @@ static func _whip(color: Color = WHIP_COLOR) -> FeltPiece:
 		var t: float = i / 24.0
 		var angle: float = lerpf(-half, half, t)
 		outer.append(Vector2.from_angle(angle) * radius)
-		inner.append(Vector2.from_angle(angle) * radius * (1.0 - 0.2 * sin(PI * t)))
+		inner.append(Vector2.from_angle(angle) * radius * (1.0 - thickness * sin(PI * t)))
 	inner.reverse()
 	outer.append_array(inner)
 	whip.polygon = outer
@@ -513,13 +519,24 @@ static func _whip(color: Color = WHIP_COLOR) -> FeltPiece:
 	return whip
 
 
-## Lasso Lash: the whip's crescent in lilac with a little lasso loop of thread at its tip.
+## Lasso Lash: a thick gold rope crescent with twist marks across it and a big loop at its tip.
 static func _lasso() -> FeltPiece:
-	var lasso: FeltPiece = _whip(LASSO_COLOR)
-	var tip: Vector2 = Vector2(WHIP_RADIUS * UNITS * 0.92, 0.0)
-	var loop: PackedVector2Array = FeltShapes.ellipse(tip, Vector2(6, 9) * UNITS)
+	var lasso: FeltPiece = _whip(LASSO_COLOR, LASSO_THICKNESS)
+	var radius: float = WHIP_RADIUS * UNITS
+	var half: float = deg_to_rad(WHIP_ARC) / 2.0
+	for i: int in range(1, LASSO_TWISTS):
+		var t: float = float(i) / LASSO_TWISTS
+		var angle: float = lerpf(-half, half, t)
+		var inner: float = radius * (1.0 - LASSO_THICKNESS * sin(PI * t))
+		var mark: PackedVector2Array = [
+			Vector2.from_angle(angle - 0.03) * (inner + (radius - inner) * 0.15),
+			Vector2.from_angle(angle + 0.03) * (radius - (radius - inner) * 0.15),
+		]
+		lasso.add_line(mark, LASSO_TWIST_COLOR, 2.0 * UNITS)
+	var tip: Vector2 = Vector2.from_angle(half * 0.9) * radius * 0.97
+	var loop: PackedVector2Array = FeltShapes.ellipse(tip, Vector2(10, 13) * UNITS)
 	loop.append(loop[0])
-	lasso.add_line(loop, LASSO_LOOP_COLOR, 2.5 * UNITS)
+	lasso.add_line(loop, LASSO_LOOP_COLOR, 3.5 * UNITS)
 	return lasso
 
 

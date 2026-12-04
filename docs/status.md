@@ -13,15 +13,21 @@ _Last updated: 2026-12-04_
 - **Not accepted:** M4 night siege; **switched off** (#396, comes back with its own spec).
 - **Playtest round 2, done, not yet played:** #394 close X on every overlay menu, #395 new dash badge,
   #396 siege off, #397 catchy run music (new tune, clap, chip lead at 5:00), #398 Comfy Cloud aura +
-  comfy wave.
+  comfy wave; #411 evolved looks 1 (Lasso Lash gold rope + loop + snip stars, Bowling Buttons big blue
+  buttons that lie on the floor + strike stars, Cat's Cradle thick violet threads that twang).
 - `main` is protected (needs **CI passed**); document-only changes skip the game tests.
 
 ## Next step
 
 Milestone **Playtest round 2** (order approved by the PO):
 
-1. **#399 evolved weapon visuals** up to Banana Split's level (next: show the PO a look proposal with
-   in-game screenshots first, then build).
+1. **#399 evolved weapon visuals** up to Banana Split's level: look board approved 2026-12-04
+   (https://claude.ai/artifact/5r9aTztA3XhcsPpnwXwpxc), spec 11 §4.7 (spec PR, PO merges). Build in order:
+   ~~#411~~ Lasso / Bowling / Cradle (done), **#412** Pincushion / Storm / Snow Day, **#413** Hopscotch / Unzipper /
+   Yarn Bomb / Bear Slam. Comfy Cloud waits for the PO's playtest of #398. Screenshot recipe: scratch
+   `extends SceneTree` that starts a run like `tools/benchmark.gd`, removes Banane's weapons, adds one
+   evolution, spawns ~70 high-health shamblers 130-430 px away and saves `root.get_texture().get_image()`
+   at a few times (windowed console exe, not `--headless`).
 - Later: #400 balance (Böbö very slow) after more play.
 
 ## Open points

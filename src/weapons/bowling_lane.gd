@@ -3,6 +3,7 @@ extends Node2D
 ## The zombies one Bowling Buttons knocked over (spec 11 §4.2). Each tumbles for
 ## `ZombieBowling.tumble_seconds`; while it tumbles it hurts and pushes every zombie it bumps into,
 ## once each. Bumped zombies don't tumble themselves, so it can't run forever. Bosses never tumble.
+## A strike bursts into little blue stars (spec 11 §4.7).
 ## Draws a calm streak behind every tumbler in one `draw_multiline` (one draw call), under the
 ## zombies.
 
@@ -112,6 +113,14 @@ func _bump_from(i: int, bowling: ZombieBowling, manager: EnemyManager) -> void:
 	if before < strike and bumped.size() >= strike:
 		strikes += 1
 		Sfx.play(bowling.strike_sound)
+		var color: Color = bowling.strike_color
+		var radius: float = bowling.strike_star_radius
+		var seconds: float = bowling.strike_seconds
+		var speed: float = bowling.strike_star_speed
+		var at: Vector2 = tumbler.position
+		SparkleProjectile.burst(
+			weapon.projectiles(), weapon, at, bowling.strike_stars, color, radius, seconds, speed
+		)
 
 
 func _process(_delta: float) -> void:
