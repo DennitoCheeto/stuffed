@@ -24,10 +24,20 @@ extends Resource
 ## Sounds (names in SfxBank).
 @export var rope_sound: StringName = &"lasso_rope"
 @export var snip_sound: StringName = &"lasso_snip"
-## The rope from the hero to the swung zombie, and the calm streak behind a thrown one (the
-## zombie keeps its normal look: it is still a danger).
-@export var rope_color: Color = Color(0.93, 0.9, 0.98, 0.75)
-@export var rope_width: float = 3.0
-@export var streak_length: float = 50.0
-@export var streak_width: float = 8.0
-@export var streak_color: Color = Color(0.95, 0.93, 0.99, 0.45)
+## Looks (spec 11 §4.7, rope gold). The rope from the hero to the roped zombie and the loop around
+## it (the zombie keeps its normal look: it is still a danger), and the swirl it leaves behind
+## while it swings and flies (this many past spots).
+@export var rope_color: Color = Color(0.88, 0.69, 0.25, 0.85)
+@export var rope_width: float = 5.0
+@export var loop_gap: float = 4.0
+@export var swirl_spots: int = 12
+@export var streak_color: Color = Color(0.95, 0.85, 0.5, 0.55)
+## Each lash pops a star on at most this many of the zombies it hits.
+@export var lash_pops: int = 5
+## The snip where the thrown zombie lands: one big star and a ring of small ones flying out.
+@export var snip_pop_radius: float = 48.0
+@export var snip_stars: int = 7
+@export var snip_star_radius: float = 18.0
+@export var snip_star_speed: float = 170.0
+@export var snip_seconds: float = 0.45
+@export var snip_color: Color = Color(0.98, 0.93, 0.6, 0.75)

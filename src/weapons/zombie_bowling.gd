@@ -16,7 +16,18 @@ extends Resource
 @export var strike_count: int = 3
 ## Strike sound (a name in SfxBank).
 @export var strike_sound: StringName = &"strike"
-## The calm motion streak behind a tumbling zombie (it keeps its normal zombie look).
+## Looks (spec 11 §4.7, cornflower blue). The calm speed streak behind a tumbling zombie (it keeps
+## its normal zombie look).
 @export var streak_length: float = 40.0
 @export var streak_width: float = 7.0
-@export var streak_color: Color = Color(0.97, 0.95, 0.9, 0.45)
+@export var streak_color: Color = Color(0.49, 0.58, 0.95, 0.55)
+## A strike bursts into this many little stars flying out from the tumbler.
+@export var strike_stars: int = 6
+@export var strike_star_radius: float = 15.0
+@export var strike_star_speed: float = 150.0
+@export var strike_seconds: float = 0.4
+@export var strike_color: Color = Color(0.78, 0.83, 1, 0.75)
+## A button that is done flying bounces once, rolls this far on and lies on the floor for
+## `floor_seconds` (fading out at the end).
+@export var floor_seconds: float = 0.5
+@export var floor_roll: float = 26.0

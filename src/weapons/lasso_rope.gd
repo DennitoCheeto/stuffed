@@ -5,11 +5,15 @@ extends Node2D
 ## hurting and pushing every zombie it passes (once each), then flies towards the hero's own
 ## cursor, and where it lands the snipped thread hurts it (`LassoThrow.snip_factor` × the lash).
 ## With no elite to rope, a boss in the arc takes the lash a second time instead (bosses are never
-## moved). Draws the rope (swing) or a calm streak (throw) with one line, above the floor.
+## moved). Looks (spec 11 §4.7): a gold rope to the hero and a loop around the roped zombie, a
+## swirl behind it while it swings and flies (one `draw_multiline_colors`, under the zombies), and a
+## burst of gold stars where the snip lands.
 
 enum Phase { IDLE, SWING, THROW }
 
 const NAME: StringName = &"LassoRope"
+## Straight pieces the loop around the roped zombie is drawn with.
+const LOOP_SEGMENTS: int = 14
 
 ## The weapon whose lasso this is (its numbers, its hero and its tally row).
 var weapon: Weapon
@@ -29,6 +33,8 @@ var _throw_from: Vector2 = Vector2.ZERO
 var _throw_to: Vector2 = Vector2.ZERO
 var _passed: Dictionary[int, bool] = {}
 var _drawn: bool = false
+## The roped zombie's last spots, oldest first (the swirl).
+var _swirl: PackedVector2Array = []
 
 
 func _init() -> void:
@@ -137,6 +143,7 @@ func _hold(zombie: Zombie) -> void:
 	_start_angle = offset.angle()
 	_start_distance = offset.length()
 	_passed = {zombie.get_instance_id(): true}
+	_swirl.clear()
 	Sfx.play(_lasso().rope_sound)
 
 
@@ -153,6 +160,23 @@ func _physics_process(delta: float) -> void:
 		_swing(lasso, manager)
 	else:
 		_fly(lasso, manager)
+	if is_busy():
+		_swirl.append(roped.position)
+		while _swirl.size() > maxi(lasso.swirl_spots, 0):
+			_swirl.remove_at(0)
+
+
+## The roped zombie's last spots, oldest first (the swirl behind it).
+func swirl() -> PackedVector2Array:
+	return _swirl
+
+
+## Radius of the loop drawn around the roped zombie (0 while idle).
+func loop_radius() -> float:
+	var lasso: LassoThrow = _lasso()
+	if lasso == null or not is_busy() or not is_instance_valid(roped):
+		return 0.0
+	return roped.radius() + lasso.loop_gap
 
 
 func _swing(lasso: LassoThrow, manager: EnemyManager) -> void:
@@ -186,10 +210,27 @@ func _fly(lasso: LassoThrow, manager: EnemyManager) -> void:
 	if share < 1.0:
 		return
 	var thrown: Zombie = roped
+	var at: Vector2 = thrown.position
 	release()
 	snips += 1
 	Sfx.play(lasso.snip_sound)
 	manager.damage(thrown, weapon.current().damage * lasso.snip_factor, Vector2.ZERO, weapon)
+	_snip_pop(lasso, at)
+
+
+## The snip's look: one big gold star and a ring of small ones flying out (not with Flashes off).
+func _snip_pop(lasso: LassoThrow, at: Vector2) -> void:
+	var shots: ProjectileManager = weapon.projectiles()
+	if shots == null or not GameSettings.flashes:
+		return
+	var big: SparkleProjectile = shots.spawn(SparkleProjectile) as SparkleProjectile
+	big.pop(weapon, at, lasso.snip_color, lasso.snip_pop_radius, lasso.snip_seconds)
+	var color: Color = lasso.snip_color
+	var radius: float = lasso.snip_star_radius
+	var speed: float = lasso.snip_star_speed
+	SparkleProjectile.burst(
+		shots, weapon, at, lasso.snip_stars, color, radius, lasso.snip_seconds, speed
+	)
 
 
 func _process(_delta: float) -> void:
@@ -199,14 +240,25 @@ func _process(_delta: float) -> void:
 	_drawn = is_busy()
 
 
+## Rope (while it swings), loop and swirl, all in one draw call.
 func _draw() -> void:
 	var lasso: LassoThrow = _lasso()
 	if lasso == null or not is_busy() or not is_instance_valid(roped):
 		return
+	var points: PackedVector2Array = []
+	var colors: PackedColorArray = []
+	for i: int in range(1, _swirl.size()):
+		var fade: Color = lasso.streak_color
+		fade.a *= float(i) / _swirl.size()
+		points.append_array([_swirl[i - 1], _swirl[i]])
+		colors.append(fade)
 	if phase == Phase.SWING:
-		draw_line(weapon.origin(), roped.position, lasso.rope_color, lasso.rope_width)
-		return
-	var way: Vector2 = _throw_from.direction_to(_throw_to)
-	var front: Vector2 = roped.position - way * roped.radius() * 0.5
-	var back: Vector2 = roped.position - way * (roped.radius() + lasso.streak_length)
-	draw_line(front, back, lasso.streak_color, lasso.streak_width)
+		points.append_array([weapon.origin(), roped.position])
+		colors.append(lasso.rope_color)
+	var ring: float = loop_radius()
+	for i: int in LOOP_SEGMENTS:
+		var from: Vector2 = Vector2.from_angle(TAU * i / LOOP_SEGMENTS) * ring
+		var to: Vector2 = Vector2.from_angle(TAU * (i + 1) / LOOP_SEGMENTS) * ring
+		points.append_array([roped.position + from, roped.position + to])
+		colors.append(lasso.rope_color)
+	draw_multiline_colors(points, colors, lasso.rope_width)
