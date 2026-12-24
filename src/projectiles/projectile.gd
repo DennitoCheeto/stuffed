@@ -7,6 +7,9 @@ extends Sprite2D
 ## Evolved weapons dress their shots in their own look (`dress`): another felt part, bigger, a
 ## glitter trail, and a sparkle pop on every hit (`hurt`).
 
+## Where a players' shot is drawn among the others, back to front.
+enum Layer { MARKS, SHOTS, POPS }
+
 const MOMENT: EvolutionMomentRules = preload("res://data/ui/evolution_moment.tres")
 
 ## The weapon that fired it (null for enemy bullets). Its shots vanish if the weapon goes away.
@@ -26,6 +29,11 @@ var _boost_tween: Tween
 ## Enemy bullets are drawn above everything and hurt players instead of zombies.
 func is_hostile() -> bool:
 	return false
+
+
+## Floor marks lie under the shots, sparkle pops are drawn over them.
+func layer() -> Layer:
+	return Layer.SHOTS
 
 
 ## Called each time the shot is taken from the pool: forget everything from its last flight.

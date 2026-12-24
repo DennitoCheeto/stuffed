@@ -18,6 +18,10 @@ func _init() -> void:
 	ProjectileLook.apply(self, ProjectileLook.VOLLEY_PIN)
 
 
+func layer() -> Layer:
+	return Layer.MARKS
+
+
 func reset() -> void:
 	super()
 	age = 0.0

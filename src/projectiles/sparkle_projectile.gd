@@ -22,6 +22,10 @@ func _init() -> void:
 	_full_scale = scale
 
 
+func layer() -> Layer:
+	return Layer.POPS
+
+
 func reset() -> void:
 	super()
 	_age = 0.0

@@ -20,6 +20,10 @@ func _init() -> void:
 	ProjectileLook.apply(self, ProjectileLook.CHALK_SQUARES[0])
 
 
+func layer() -> Layer:
+	return Layer.MARKS
+
+
 func reset() -> void:
 	super()
 	age = 0.0

@@ -197,3 +197,8 @@
   in `ThimbleProjectile` (`_start_ball_trail`, `_pop_on`). Yarn Bomb has its own burst part
   (`BOMB_BURST`); `BURST` stays the Yarn Cannon's pink. Zombies hide floor marks in a dense crowd
   (own effects are under them, rule 9): screenshot with few zombies to check a mark.
+- **Draw-call trap (Compatibility renderer):** sprites with *differing* tints are not batched, one draw
+  call each (60 fading stars = 60 calls). Fading pops and floor marks therefore live in hidden layers of
+  `ProjectileManager` (`Projectile.layer()`), drawn by `BatchedShots` with
+  `draw_texture_rect_region` (1 call). A new short-lived, fading effect belongs in `Layer.MARKS` or
+  `Layer.POPS`; check with `tools/benchmark.gd -- --evolutions`.
