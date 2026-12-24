@@ -4,7 +4,7 @@
 > work (no separate status PRs). Technical notes go into [docs/notes/](notes/README.md), finished work
 > stays in git, issues and PRs; the old log is in [docs/history.md](history.md).
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-24_
 
 ## Where we are
 
@@ -23,11 +23,12 @@ Milestone **Playtest round 2** (order approved by the PO):
 
 1. **#399 evolved weapon visuals** up to Banana Split's level: look board approved 2026-12-04
    (https://claude.ai/artifact/5r9aTztA3XhcsPpnwXwpxc), spec 11 §4.7 (spec PR, PO merges). Build in order:
-   ~~#411~~ Lasso / Bowling / Cradle (done), **#412** Pincushion / Storm / Snow Day, **#413** Hopscotch / Unzipper /
+   ~~#411~~ Lasso / Bowling / Cradle (done), ~~#412~~ Pincushion / Storm / Snow Day (done), **#413** Hopscotch / Unzipper /
    Yarn Bomb / Bear Slam. Comfy Cloud waits for the PO's playtest of #398. Screenshot recipe: scratch
    `extends SceneTree` that starts a run like `tools/benchmark.gd`, removes Banane's weapons, adds one
    evolution, spawns ~70 high-health shamblers 130-430 px away and saves `root.get_texture().get_image()`
-   at a few times (windowed console exe, not `--headless`).
+   at a few times (windowed console exe, not `--headless`; keep it off the PO's screen: `--position -6000,-6000` and
+   `WINDOW_FLAG_NO_FOCUS`).
 - Later: #400 balance (Böbö very slow) after more play.
 
 ## Open points

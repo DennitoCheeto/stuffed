@@ -101,27 +101,38 @@ func _start_trail() -> void:
 	if look.trail_amount <= 0:
 		return
 	if trail == null:
-		trail = CPUParticles2D.new()
-		trail.local_coords = false
-		trail.show_behind_parent = true
-		trail.texture = FeltAtlas.part_texture(ProjectileLook.GLITTER)
-		trail.spread = 180.0
-		trail.gravity = Vector2.ZERO
-		trail.initial_velocity_min = 8.0
-		trail.initial_velocity_max = 30.0
-		trail.angular_velocity_min = -200.0
-		trail.angular_velocity_max = 200.0
-		trail.color_ramp = _fade()
+		trail = _new_trail()
 		add_child(trail)
+	_tune_trail(look)
+	trail.restart()
+	trail.emitting = true
+
+
+## Glitter specks, not added to the tree yet.
+static func _new_trail() -> CPUParticles2D:
+	var specks: CPUParticles2D = CPUParticles2D.new()
+	specks.local_coords = false
+	specks.show_behind_parent = true
+	specks.texture = FeltAtlas.part_texture(ProjectileLook.GLITTER)
+	specks.spread = 180.0
+	specks.gravity = Vector2.ZERO
+	specks.initial_velocity_min = 8.0
+	specks.initial_velocity_max = 30.0
+	specks.angular_velocity_min = -200.0
+	specks.angular_velocity_max = 200.0
+	specks.color_ramp = _fade()
+	return specks
+
+
+## Gives `trail` the colour, number and life of `own`'s specks.
+func _tune_trail(own: ShotLook) -> void:
 	# Specks are drawn at their on-screen size whatever the shot's own scale is.
 	var speck: float = ProjectileLook.DRAW_SCALE / FeltAtlas.BAKE_SCALE
 	trail.scale_amount_min = speck * 0.6
 	trail.scale_amount_max = speck * 1.1
-	trail.amount = look.trail_amount
-	trail.lifetime = look.trail_seconds
-	trail.color = look.trail_color
-	trail.restart()
-	trail.emitting = true
+	trail.amount = own.trail_amount
+	trail.lifetime = own.trail_seconds
+	trail.color = own.trail_color
 
 
 static func _fade() -> Gradient:

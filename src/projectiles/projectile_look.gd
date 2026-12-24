@@ -26,6 +26,7 @@ const SPLIT_PEEL: StringName = &"shot/split_peel"
 const FLOOR_PEEL: StringName = &"shot/floor_peel"
 const VOLLEY_PIN: StringName = &"shot/volley_pin"
 const STORM_NEEDLE: StringName = &"shot/storm_needle"
+const FROST: StringName = &"shot/frost"
 const BOMB_BALL: StringName = &"shot/bomb_ball"
 const GLITTER: StringName = &"shot/glitter"
 const SPARKLE: StringName = &"shot/sparkle"
@@ -97,6 +98,10 @@ const WHIP_COLOR: Color = Color("#f0d78c")
 const ZIPPER_LENGTH: float = 400.0
 const ZIPPER_COLOR: Color = Color("#8fc4d9")
 const ZIPPER_TEETH_COLOR: Color = Color("#dfeef4")
+## Pincushion Volley's pins have a big plum head (spec 11 §4.7).
+const VOLLEY_HEAD_RADIUS: float = 6.0
+## Snow Day's frost patch, on-screen radius as baked (tinted by `Snowmen.patch_color`).
+const FROST_RADIUS: float = 40.0
 ## Evolved weapons' shots (spec 02 §20): their own soft colours, never enemy red/orange.
 ## Banana Split (#341): a ripe lemon-yellow banana in the air (its trail stays mint), and an
 ## opened peel with three floppy flaps on the floor, pale inside.
@@ -105,8 +110,8 @@ const SPLIT_RIDGE_COLOR: Color = Color("#d8cc52")
 const FLOOR_PEEL_INSIDE_COLOR: Color = Color("#f7f1cf")
 const FLOOR_PEEL_FLAP_LENGTH: float = 13.0
 const FLOOR_PEEL_FLAP_WIDTH: float = 7.0
-const VOLLEY_SHAFT_COLOR: Color = Color("#efe9ff")
-const VOLLEY_HEAD_COLOR: Color = Color("#b48cf0")
+const VOLLEY_SHAFT_COLOR: Color = Color("#dfe3ee")
+const VOLLEY_HEAD_COLOR: Color = Color("#b45cc4")
 const STORM_NEEDLE_COLOR: Color = Color("#a8dcff")
 const STORM_EYE_COLOR: Color = Color("#f4fbff")
 const BOMB_COLOR: Color = Color("#6fd3c6")
@@ -134,7 +139,7 @@ const SNOW_DAY_SHADE_COLOR: Color = Color("#a8dff2")
 const SNOWMAN_HEIGHT: float = 52.0
 const SNOWMAN_NOSE_COLOR: Color = Color("#f0cfae")
 const SNOWMAN_EYE_COLOR: Color = Color("#5d5a6e")
-const SNOWMAN_SCARF_COLOR: Color = Color("#9fcdeb")
+const SNOWMAN_SCARF_COLOR: Color = Color("#62bdf0")
 ## Bear Slam (spec 10 §3): a bigger honey-cream paw swipe.
 const BEAR_PAW_COLOR: Color = Color("#f2e2bd")
 const BEAR_PAW_CLAW_COLOR: Color = Color("#a49882")
@@ -184,7 +189,8 @@ static func make_parts() -> Dictionary[StringName, FeltPiece]:
 		ZIPPER: _zipper(),
 		SPLIT_PEEL: _banana(SPLIT_PEEL_COLOR, SPLIT_RIDGE_COLOR),
 		FLOOR_PEEL: _floor_peel(),
-		VOLLEY_PIN: _pin(VOLLEY_SHAFT_COLOR, VOLLEY_HEAD_COLOR),
+		VOLLEY_PIN: _pin(VOLLEY_SHAFT_COLOR, VOLLEY_HEAD_COLOR, VOLLEY_HEAD_RADIUS),
+		FROST: _frost(),
 		STORM_NEEDLE: _needle(STORM_NEEDLE_COLOR, STORM_EYE_COLOR),
 		BOMB_BALL: _yarn(BOMB_COLOR, BOMB_STRAND_COLOR),
 		GLITTER: _star(GLITTER_RADIUS, 4),
@@ -302,7 +308,9 @@ static func _flap(width: float, reach: float = 1.0) -> PackedVector2Array:
 
 ## Points along +x: the tip at the pivot, the round head at the back.
 static func _pin(
-	shaft_color: Color = PIN_SHAFT_COLOR, head_color: Color = PIN_HEAD_COLOR
+	shaft_color: Color = PIN_SHAFT_COLOR,
+	head_color: Color = PIN_HEAD_COLOR,
+	head_radius: float = 4.0
 ) -> FeltPiece:
 	var pin: FeltPiece = FeltPiece.new()
 	pin.soft = false
@@ -312,7 +320,7 @@ static func _pin(
 	pin.polygon = _scaled(shaft, UNITS)
 	pin.color = shaft_color
 	var head: Vector2 = Vector2(-PIN_LENGTH, 0.0) * UNITS
-	pin.add_layer(FeltShapes.circle(head, 4.0 * UNITS), head_color)
+	pin.add_layer(FeltShapes.circle(head, head_radius * UNITS), head_color)
 	return pin
 
 
@@ -428,7 +436,7 @@ static func _snowman() -> FeltPiece:
 	var shade: PackedVector2Array = FeltShapes.ellipse(Vector2(3, -8) * unit, Vector2(10, 5) * unit)
 	man.add_layer(shade, SNOW_DAY_SHADE_COLOR)
 	var scarf: PackedVector2Array = FeltShapes.points(
-		PackedFloat32Array([-9, -42, 9, -42, 9, -38, 6, -38, 7, -28, 3, -28, 2, -38, -9, -38])
+		PackedFloat32Array([-10, -43, 10, -43, 10, -37, 8, -37, 10, -25, 3, -25, 2, -37, -10, -37])
 	)
 	man.add_layer(_scaled(scarf, unit), SNOWMAN_SCARF_COLOR)
 	for x: float in [-2.6, 2.6]:
@@ -438,6 +446,19 @@ static func _snowman() -> FeltPiece:
 	for y: float in [-30.0, -24.0, -17.0]:
 		man.add_layer(FeltShapes.circle(Vector2(0, y) * unit, 1.2 * unit, 8), SNOWMAN_EYE_COLOR)
 	return man
+
+
+## A jagged white splash of frost (tinted where it is used); FROST_RADIUS across.
+static func _frost() -> FeltPiece:
+	var frost: FeltPiece = FeltPiece.new()
+	frost.soft = false
+	var outline: PackedVector2Array = []
+	for i: int in 24:
+		var reach: float = 1.0 if i % 2 == 0 else (0.62 if i % 4 == 1 else 0.76)
+		outline.append(Vector2.from_angle(TAU * i / 24.0) * FROST_RADIUS * reach * UNITS)
+	frost.polygon = outline
+	frost.color = Color.WHITE
+	return frost
 
 
 ## A flat dark ellipse with a pale rim (readable on the dark floor); fills SHADOW_RADIUS across.

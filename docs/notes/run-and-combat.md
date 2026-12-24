@@ -186,3 +186,8 @@
   `test_evolved_looks` (≤ 50° with saturation ≥ 0.3 = danger) applies to trail/flash colours: gold
   trails need hue > 50° (butter gold), the rope itself may be 42° (UiColors' line is 35°).
   Tests: `test_12_evolved_looks_v2.gd`, `tests/unit/test_evolved_looks_v2.gd`.
+- Evolved looks v2, part 2 (#412, AC-133): `ChainThreads` (child of `PincushionVolley`, silver zig-zags,
+  one draw call), `StuckPinProjectile`, `FrostPatchProjectile` (both pooled, looks only).
+  `StitchThreads` now draws stitch threads **and** needle tails (`segments` / `tails`) in one call.
+  Thimble-based shots never `dress`, so `SnowDayProjectile` runs its own trail (`Projectile._new_trail`,
+  `_tune_trail`, `top_level`, moved with the ball).

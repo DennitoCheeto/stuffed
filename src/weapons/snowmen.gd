@@ -21,3 +21,10 @@ extends Resource
 @export var wobble_seconds: float = 0.5
 ## Pitch of the burst sound.
 @export var burst_pitch: float = 1.0
+## Looks (spec 11 §4.7). Snowmen are drawn this many times their part's size.
+@export var snowman_size: float = 1.35
+## The frost a snowball leaves on the floor: how long, what colour, and how wide (share of the
+## landing's hit radius).
+@export var patch_seconds: float = 1.0
+@export var patch_color: Color = Color(0.72, 0.89, 1, 0.55)
+@export var patch_share: float = 0.9

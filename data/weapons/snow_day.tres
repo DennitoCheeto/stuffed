@@ -32,16 +32,20 @@ boss_freeze_share = 0.3
 build_seconds = 0.25
 wobble_seconds = 0.5
 burst_pitch = 1.0
+snowman_size = 1.35
+patch_seconds = 1.0
+patch_color = Color(0.72, 0.89, 1, 0.55)
+patch_share = 0.9
 
 [sub_resource type="Resource" id="Resource_look"]
 script = ExtResource("5_look")
 part = &"shot/snow_day_ball"
-size = 1.35
-trail_color = Color(0.78, 0.93, 1, 0.5)
-trail_amount = 10
+size = 1.6
+trail_color = Color(0.6, 0.83, 1, 0.65)
+trail_amount = 16
 trail_seconds = 0.35
-flash_color = Color(0.88, 0.97, 1, 0.5)
-flash_radius = 26.0
+flash_color = Color(0.8, 0.93, 1, 0.65)
+flash_radius = 28.0
 
 [resource]
 script = ExtResource("1_stats")

@@ -70,7 +70,7 @@ func advance(delta: float) -> bool:
 		modulate.a = PUFF_OPACITY * clampf(_puff_left / PUFF_SECONDS, 0.0, 1.0)
 		return _puff_left > 0.0
 	var grown: float = clampf(age / maxf(_rules.build_seconds, 0.001), 0.0, 1.0)
-	scale = _base_scale * weapon.area_scale() * ease(grown, 0.4)
+	scale = _base_scale * _rules.snowman_size * weapon.area_scale() * ease(grown, 0.4)
 	var wobble: float = 1.0 - time_left() / maxf(_rules.wobble_seconds, 0.001)
 	rotation = 0.12 * sin(age * 40.0) * clampf(wobble, 0.0, 1.0)
 	if age >= _rules.lifetime:

@@ -11,6 +11,9 @@ const SHAMBLER: EnemyStats = preload("res://data/enemies/shambler.tres")
 const LASSO: WeaponStats = preload("res://data/weapons/lasso_lash.tres")
 const BOWLING: WeaponStats = preload("res://data/weapons/bowling_buttons.tres")
 const CRADLE: WeaponStats = preload("res://data/weapons/cats_cradle.tres")
+const VOLLEY: WeaponStats = preload("res://data/weapons/pincushion_volley.tres")
+const STORM: WeaponStats = preload("res://data/weapons/sewing_storm.tres")
+const SNOW: WeaponStats = preload("res://data/weapons/snow_day.tres")
 ## Health that no hit in these scenarios can take away.
 const TOUGH: float = 100000.0
 
@@ -231,3 +234,99 @@ func test_ac132_flashes_off_skips_the_star_bursts() -> void:
 		if shot is SparkleProjectile:
 			shown += 1
 	assert_eq(shown, 0, "but no stars")
+
+
+func _count(weapon: Weapon, kind: Script) -> int:
+	var count: int = 0
+	for shot: Projectile in run.projectiles.fired_by(weapon):
+		if shot.get_script() == kind:
+			count += 1
+	return count
+
+
+func _has(weapon: Weapon, kind: Script) -> bool:
+	return _count(weapon, kind) > 0
+
+
+func _has_thread(volley: PincushionVolley) -> bool:
+	return not volley.threads.threads.is_empty()
+
+
+func _has_snapped(storm: SewingStorm) -> bool:
+	for needle: StormNeedleProjectile in storm.needles():
+		if needle.snaps > 0:
+			return true
+	return false
+
+
+func test_ac133_volley_pins_stick_in_the_zombie_for_a_moment() -> void:
+	await _quiet_run()
+	var volley: PincushionVolley = await _evolve(&"pincushion_volley") as PincushionVolley
+	_zombie(first_player().global_position + Vector2(150, 0))
+	assert_true(volley.attack())
+	assert_true(await _wait_until(_has.bind(volley, StuckPinProjectile), 1.0), "a pin sticks")
+	await _wait_seconds(VOLLEY.chain_pins.stuck_seconds + 0.2)
+	assert_eq(_count(volley, StuckPinProjectile), 0, "only for a moment")
+
+
+func test_ac133_a_chain_jump_draws_a_silver_zigzag_between_the_zombies() -> void:
+	await _quiet_run()
+	var volley: PincushionVolley = await _evolve(&"pincushion_volley") as PincushionVolley
+	var weak: Zombie = _zombie(first_player().global_position + Vector2(150, 0))
+	weak.health = 1.0
+	var fell_at: Vector2 = weak.global_position
+	var half: float = deg_to_rad(VOLLEY.chain_pins.spread_degrees) / 2.0
+	var next: Zombie = _zombie(fell_at + Vector2.from_angle(half) * 90.0)
+	assert_true(volley.attack())
+	assert_true(await _wait_until(_has_thread.bind(volley), 1.0), "a thread for the jump")
+	var thread: Dictionary = volley.threads.threads[0]
+	assert_almost_eq(thread["from"], fell_at, Vector2(1, 1), "from the fallen zombie")
+	assert_almost_eq(thread["to"], next.global_position, Vector2(25, 25), "to the next one")
+	var zigzag: PackedVector2Array = volley.threads.zigzag(Vector2.ZERO, Vector2(100, 0))
+	assert_eq(zigzag[zigzag.size() - 1], Vector2(100, 0))
+	assert_ne(zigzag[1].y, 0.0, "it zig-zags")
+	await _wait_seconds(VOLLEY.chain_pins.thread_seconds + 0.2)
+	assert_false(_has_thread(volley), "a quick one")
+
+
+func test_ac133_storm_needles_trail_tails_and_the_stitch_up_pops() -> void:
+	await _quiet_run()
+	var storm: SewingStorm = await _evolve(&"sewing_storm") as SewingStorm
+	var hero: Vector2 = first_player().global_position
+	for i: int in 12:
+		_zombie(hero + Vector2.from_angle(TAU * i / 12.0) * 150.0)
+	assert_true(storm.attack())
+	await wait_process_frames(2)
+	var needles: int = storm.needles().size()
+	assert_eq(storm.threads.tails.size(), needles * 6, "a tail behind every needle")
+	assert_true(storm.attack(), "fling")
+	assert_true(await _wait_until(_has_snapped.bind(storm), 2.0))
+	assert_gt(_stars(storm, STORM.stitch_up.pop_color).size(), 0, "a pop on the stitch-up")
+
+
+func test_ac133_snow_day_pops_leaves_frost_and_builds_bigger_snowmen() -> void:
+	await _quiet_run()
+	var snow: SnowDay = await _evolve(&"snow_day") as SnowDay
+	_zombie(first_player().global_position + Vector2(200, 0))
+	assert_true(snow.attack())
+	assert_true(await _wait_until(_has.bind(snow, FrostPatchProjectile), 2.0), "frost")
+	assert_gt(_stars(snow, SNOW.shot_look.flash_color).size(), 0, "a pop on the hit")
+	await _wait_seconds(SNOW.snowmen.build_seconds + 0.1)
+	var man: SnowmanProjectile = snow.snowmen()[0]
+	var plain: float = ProjectileLook.DRAW_SCALE / FeltAtlas.BAKE_SCALE
+	assert_gt(man.scale.x, plain * 1.3, "a bigger snowman")
+	await _wait_seconds(SNOW.snowmen.patch_seconds)
+	assert_eq(_count(snow, FrostPatchProjectile), 0, "the frost melts after a second")
+
+
+func test_ac133_flashes_off_skips_the_stitch_up_and_snowball_pops() -> void:
+	await _quiet_run()
+	var storm: SewingStorm = await _evolve(&"sewing_storm") as SewingStorm
+	GameSettings.flashes = false
+	var hero: Vector2 = first_player().global_position
+	for i: int in 12:
+		_zombie(hero + Vector2.from_angle(TAU * i / 12.0) * 150.0)
+	storm.attack()
+	storm.attack()
+	assert_true(await _wait_until(_has_snapped.bind(storm), 2.0))
+	assert_eq(_count(storm, SparkleProjectile), 0)

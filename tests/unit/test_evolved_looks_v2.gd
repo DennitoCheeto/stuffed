@@ -7,6 +7,9 @@ extends GutTest
 const LASSO: WeaponStats = preload("res://data/weapons/lasso_lash.tres")
 const BOWLING: WeaponStats = preload("res://data/weapons/bowling_buttons.tres")
 const CRADLE: WeaponStats = preload("res://data/weapons/cats_cradle.tres")
+const VOLLEY: WeaponStats = preload("res://data/weapons/pincushion_volley.tres")
+const STORM: WeaponStats = preload("res://data/weapons/sewing_storm.tres")
+const SNOW: WeaponStats = preload("res://data/weapons/snow_day.tres")
 ## Hue distance (degrees) that reads as "another colour".
 const OTHER_HUE: float = 25.0
 ## Saturation that reads as a strong colour, not a pale tint.
@@ -63,3 +66,25 @@ func test_ac132_threads_are_about_twice_as_thick_and_the_lasso_rope_is_thicker()
 	assert_gte(CRADLE.yarn_cradle.thread_width, 6.0, "threads twice the old 3 px")
 	assert_gt(ProjectileLook.LASSO_THICKNESS, 0.2, "a thicker crescent than the whip's thread")
 	assert_gte(LASSO.lasso_throw.rope_width, 5.0, "a thick rope while it swings")
+
+
+func test_ac133_pincushion_volley_has_big_plum_headed_pins() -> void:
+	var base: Color = ProjectileLook.PIN_HEAD_COLOR
+	_assert_signature(ProjectileLook.VOLLEY_HEAD_COLOR, 280.0, 305.0, base, "pin head")
+	assert_gte(VOLLEY.shot_look.size, 1.9, "pins about 2x")
+	assert_gt(ProjectileLook.VOLLEY_HEAD_RADIUS, 5.0, "a big head")
+
+
+func test_ac133_sewing_storm_is_ice_blue_with_a_thicker_thread() -> void:
+	var color: Color = STORM.stitch_up.thread_color
+	assert_between(_hue(color), 195.0, 215.0, "ice blue")
+	assert_gt(color.s, 0.4)
+	assert_gte(STORM.stitch_up.thread_width, 4.0, "the thread reads clearly")
+	assert_gte(STORM.shot_look.size, 1.9, "bigger needles")
+
+
+func test_ac133_snow_day_is_frost_white_and_sky_with_a_bigger_ball() -> void:
+	assert_between(_hue(SNOW.shot_look.trail_color), 200.0, 220.0, "a sky-blue trail")
+	assert_between(_hue(ProjectileLook.SNOWMAN_SCARF_COLOR), 195.0, 215.0, "sky-blue scarf")
+	var ball: float = ProjectileLook.SNOW_DAY_RADIUS * SNOW.shot_look.size
+	assert_gte(ball, ProjectileLook.SNOWBALL_RADIUS * 2.0, "about 2x the base snowball")
