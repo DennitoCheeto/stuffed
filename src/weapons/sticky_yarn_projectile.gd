@@ -8,7 +8,7 @@ extends Projectile
 
 enum Stage { WEB, KNOT, POP }
 
-const TINT: Color = Color(1.0, 0.78, 0.88, 0.22)
+const TINT: Color = Color(1.0, 1.0, 1.0, 0.26)
 ## Zombies stay slowed this long after leaving the patch.
 const SLOW_AFTER: float = 0.2
 ## It fades out over its last this many seconds.
@@ -29,7 +29,7 @@ var _cooldowns: Dictionary[int, float] = {}
 
 
 func _init() -> void:
-	ProjectileLook.apply(self, ProjectileLook.BURST)
+	ProjectileLook.apply(self, ProjectileLook.BOMB_BURST)
 
 
 func reset() -> void:
@@ -134,6 +134,12 @@ func _pop(tangle: YarnTangle) -> void:
 		hurt(zombie, damage, push)
 		popped += 1
 	modulate.a = tangle.pop_opacity
+	var color: Color = tangle.bit_color
+	var size: float = tangle.bit_radius
+	var at: Vector2 = global_position
+	SparkleProjectile.burst(
+		manager, weapon, at, tangle.bits, color, size, tangle.bit_seconds, tangle.bit_speed
+	)
 
 
 func _pop_fading(delta: float) -> bool:
@@ -147,4 +153,5 @@ func _pop_fading(delta: float) -> bool:
 
 ## Draws the patch at `share` of its radius.
 func _show_size(share: float) -> void:
-	ProjectileLook.apply(self, ProjectileLook.BURST, radius() * share / ProjectileLook.BURST_RADIUS)
+	var size: float = radius() * share / ProjectileLook.BURST_RADIUS
+	ProjectileLook.apply(self, ProjectileLook.BOMB_BURST, size)

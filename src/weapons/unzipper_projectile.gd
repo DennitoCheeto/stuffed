@@ -67,6 +67,9 @@ func _touched(zombie: Zombie) -> void:
 func _aim() -> void:
 	super()
 	rotation += side * spread_angle()
+	var seam: ZipperSeam = _seam()
+	if seam != null:
+		seam.show_half(side, global_position, rotation, weapon.current().reach)
 
 
 func _seam() -> ZipperSeam:

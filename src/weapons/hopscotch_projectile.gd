@@ -20,6 +20,7 @@ func reset() -> void:
 func launch(from: Weapon, target: Vector2) -> void:
 	hop = 0
 	super(from, target)
+	_start_ball_trail()
 	var away: Vector2 = from.origin().direction_to(target)
 	_direction = away if away != Vector2.ZERO else Vector2.RIGHT
 
@@ -68,10 +69,31 @@ func _place(progress: float) -> void:
 
 func _land() -> void:
 	super()
+	_leave_chalk()
 	if hops_left() <= 0:
 		return
 	var next: HopscotchProjectile = manager.spawn(get_script()) as HopscotchProjectile
 	next.hop_from(weapon, global_position, _direction, hop + 1)
+
+
+func _landed_on(zombie: Zombie) -> void:
+	_pop_on(zombie)
+
+
+## This landing's chalk square with its number, and stars on the last one (spec 11 §4.7).
+func _leave_chalk() -> void:
+	var hops: HopscotchHops = _hops()
+	if hops == null:
+		return
+	var square: ChalkSquareProjectile = manager.spawn(ChalkSquareProjectile) as ChalkSquareProjectile
+	square.chalk(weapon, global_position, blast_radius(), hop + 1)
+	if hops_left() > 0:
+		return
+	var color: Color = hops.star_color
+	var seconds: float = hops.star_seconds
+	SparkleProjectile.burst(
+		manager, weapon, global_position, hops.stars, color, hops.star_radius, seconds, hops.star_speed
+	)
 
 
 func _hops() -> HopscotchHops:

@@ -19,3 +19,9 @@ extends Resource
 @export var pop_size: float = 1.1
 ## Pitch of the pop (the Yarn Cannon's "pop", lower).
 @export var pop_pitch: float = 0.5
+## Looks (spec 11 §4.7, turquoise). The yarn bits that burst out as the knot pops.
+@export var bits: int = 12
+@export var bit_color: Color = Color(0.55, 0.9, 0.95, 0.65)
+@export var bit_radius: float = 17.0
+@export var bit_seconds: float = 0.45
+@export var bit_speed: float = 230.0

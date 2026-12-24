@@ -14,6 +14,10 @@ const CRADLE: WeaponStats = preload("res://data/weapons/cats_cradle.tres")
 const VOLLEY: WeaponStats = preload("res://data/weapons/pincushion_volley.tres")
 const STORM: WeaponStats = preload("res://data/weapons/sewing_storm.tres")
 const SNOW: WeaponStats = preload("res://data/weapons/snow_day.tres")
+const HOPSCOTCH: WeaponStats = preload("res://data/weapons/hopscotch_mortar.tres")
+const UNZIPPER: WeaponStats = preload("res://data/weapons/unzipper.tres")
+const BOMB: WeaponStats = preload("res://data/weapons/yarn_bomb.tres")
+const BEAR: WeaponStats = preload("res://data/weapons/bear_slam.tres")
 ## Health that no hit in these scenarios can take away.
 const TOUGH: float = 100000.0
 
@@ -330,3 +334,80 @@ func test_ac133_flashes_off_skips_the_stitch_up_and_snowball_pops() -> void:
 	storm.attack()
 	assert_true(await _wait_until(_has_snapped.bind(storm), 2.0))
 	assert_eq(_count(storm, SparkleProjectile), 0)
+
+
+func _squares(weapon: Weapon) -> Array[int]:
+	var numbers: Array[int] = []
+	for shot: Projectile in run.projectiles.fired_by(weapon):
+		if shot is ChalkSquareProjectile:
+			numbers.append((shot as ChalkSquareProjectile).number)
+	numbers.sort()
+	return numbers
+
+
+func _has_third_square(weapon: Weapon) -> bool:
+	return _squares(weapon).has(3)
+
+
+func _seam(weapon: Weapon) -> ZipperSeam:
+	return (weapon as Unzipper).seam
+
+
+func _is_open(seam: ZipperSeam) -> bool:
+	return not seam.wedge().is_empty()
+
+
+func _has_shut(seam: ZipperSeam) -> bool:
+	return seam.shuts > 0
+
+
+func test_ac134_hopscotch_chalks_squares_one_two_three_with_stars_at_the_end() -> void:
+	await _quiet_run()
+	var mortar: Weapon = await _evolve(&"hopscotch_mortar")
+	_zombie(first_player().global_position + Vector2(150, 0))
+	assert_true(mortar.attack())
+	assert_true(await _wait_until(_has_third_square.bind(mortar), 4.0), "three landings")
+	var numbers: Array[int] = _squares(mortar)
+	assert_has(numbers, 1)
+	assert_has(numbers, 2)
+	assert_gt(_stars(mortar, HOPSCOTCH.hopscotch.star_color).size(), 0, "stars on the last one")
+	await _wait_seconds(HOPSCOTCH.hopscotch.square_seconds + 0.2)
+	assert_eq(_squares(mortar).size(), 0, "the chalk fades away")
+
+
+func test_ac134_unzipper_shows_an_open_seam_that_zips_shut_with_sparkles() -> void:
+	await _quiet_run()
+	var zipper: Weapon = await _evolve(&"unzipper")
+	var seam: ZipperSeam = _seam(zipper)
+	assert_true(zipper.attack())
+	assert_true(await _wait_until(_is_open.bind(seam), 1.0), "an open seam between the halves")
+	assert_true(await _wait_until(_has_shut.bind(seam), 3.0), "it zips shut")
+	assert_eq(seam.wedge().size(), 0, "closed")
+	var rules: ZipperSweep = UNZIPPER.zipper_sweep
+	assert_gte(_stars(zipper, rules.seam_color).size(), rules.seam_sparkles, "a sparkle line")
+
+
+func test_ac134_the_yarn_bomb_knot_pops_into_yarn_bits() -> void:
+	await _quiet_run()
+	var bomb: Weapon = await _evolve(&"yarn_bomb")
+	_zombie(first_player().global_position + Vector2(200, 0))
+	assert_true(bomb.attack())
+	var rules: YarnTangle = BOMB.yarn_tangle
+	var popped: Callable = func() -> bool: return _stars(bomb, rules.bit_color).size() >= rules.bits
+	assert_true(await _wait_until(popped, rules.delay + 3.0), "a big burst of bits")
+
+
+func test_ac134_bear_slam_leaves_paw_prints_that_fade() -> void:
+	await _quiet_run()
+	var slam: Weapon = await _evolve(&"bear_slam")
+	_zombie(first_player().global_position + Vector2(70, 0))
+	for i: int in BEAR.ground_slam.every:
+		assert_true(slam.attack())
+	var widest: float = 0.0
+	for shot: Projectile in run.projectiles.fired_by(slam):
+		if shot is PawPrintProjectile:
+			widest = maxf(widest, shot.scale.x)
+	var small: float = ProjectileLook.DRAW_SCALE / FeltAtlas.BAKE_SCALE
+	assert_gt(widest, small * 1.5, "a big print under the slam")
+	await _wait_seconds(BEAR.ground_slam.print_seconds + 0.2)
+	assert_eq(_count(slam, PawPrintProjectile), 0, "the prints fade")

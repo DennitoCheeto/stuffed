@@ -10,6 +10,10 @@ const CRADLE: WeaponStats = preload("res://data/weapons/cats_cradle.tres")
 const VOLLEY: WeaponStats = preload("res://data/weapons/pincushion_volley.tres")
 const STORM: WeaponStats = preload("res://data/weapons/sewing_storm.tres")
 const SNOW: WeaponStats = preload("res://data/weapons/snow_day.tres")
+const HOPSCOTCH: WeaponStats = preload("res://data/weapons/hopscotch_mortar.tres")
+const UNZIPPER: WeaponStats = preload("res://data/weapons/unzipper.tres")
+const BOMB: WeaponStats = preload("res://data/weapons/yarn_bomb.tres")
+const BEAR: WeaponStats = preload("res://data/weapons/bear_slam.tres")
 ## Hue distance (degrees) that reads as "another colour".
 const OTHER_HUE: float = 25.0
 ## Saturation that reads as a strong colour, not a pale tint.
@@ -88,3 +92,18 @@ func test_ac133_snow_day_is_frost_white_and_sky_with_a_bigger_ball() -> void:
 	assert_between(_hue(ProjectileLook.SNOWMAN_SCARF_COLOR), 195.0, 215.0, "sky-blue scarf")
 	var ball: float = ProjectileLook.SNOW_DAY_RADIUS * SNOW.shot_look.size
 	assert_gte(ball, ProjectileLook.SNOWBALL_RADIUS * 2.0, "about 2x the base snowball")
+
+
+func test_ac134_each_has_its_own_signature_colour() -> void:
+	var thimble: Color = ProjectileLook.THIMBLE_COLOR
+	_assert_signature(ProjectileLook.HOPSCOTCH_COLOR, 145.0, 170.0, thimble, "chalk mint")
+	var zipper: Color = ProjectileLook.ZIPPER_COLOR
+	_assert_signature(ProjectileLook.UNZIPPER_COLOR, 165.0, 182.0, zipper, "teal")
+	_assert_signature(ProjectileLook.BOMB_COLOR, 180.0, 192.0, ProjectileLook.YARN_COLOR, "turquoise")
+	_assert_signature(ProjectileLook.BEAR_PAW_COLOR, 38.0, 48.0, ProjectileLook.PAW_COLOR, "honey")
+
+
+func test_ac134_bigger_shots() -> void:
+	assert_gte(HOPSCOTCH.shot_look.size, 1.8, "a bigger thimble")
+	assert_gte(BOMB.shot_look.size, 1.9, "a bigger bomb ball")
+	assert_gt(UNZIPPER.shot_look.size, 1.5, "a chunkier zipper")

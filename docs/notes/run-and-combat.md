@@ -191,3 +191,9 @@
   `StitchThreads` now draws stitch threads **and** needle tails (`segments` / `tails`) in one call.
   Thimble-based shots never `dress`, so `SnowDayProjectile` runs its own trail (`Projectile._new_trail`,
   `_tune_trail`, `top_level`, moved with the ball).
+- Evolved looks v2, part 3 (#413, AC-134): `ChalkSquareProjectile`, `PawPrintProjectile` (pooled
+  floor marks); `ZipperSeam` draws the open wedge (the halves report with `show_half`, so it never
+  refers to the projectile class) and the sparkle line; the ball trail and hit pop of lobbed shots live
+  in `ThimbleProjectile` (`_start_ball_trail`, `_pop_on`). Yarn Bomb has its own burst part
+  (`BOMB_BURST`); `BURST` stays the Yarn Cannon's pink. Zombies hide floor marks in a dense crowd
+  (own effects are under them, rule 9): screenshot with few zombies to check a mark.

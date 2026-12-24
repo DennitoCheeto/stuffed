@@ -20,6 +20,7 @@ const RING: StringName = &"shot/ring"
 const DISC: StringName = &"shot/disc"
 const DUST: StringName = &"shot/dust"
 const BURST: StringName = &"shot/burst"
+const BOMB_BURST: StringName = &"shot/bomb_burst"
 const WHIP: StringName = &"shot/whip"
 const ZIPPER: StringName = &"shot/zipper"
 const SPLIT_PEEL: StringName = &"shot/split_peel"
@@ -27,6 +28,8 @@ const FLOOR_PEEL: StringName = &"shot/floor_peel"
 const VOLLEY_PIN: StringName = &"shot/volley_pin"
 const STORM_NEEDLE: StringName = &"shot/storm_needle"
 const FROST: StringName = &"shot/frost"
+const CHALK_SQUARES: Array[StringName] = [&"shot/chalk_1", &"shot/chalk_2", &"shot/chalk_3"]
+const PAW_PRINT: StringName = &"shot/paw_print"
 const BOMB_BALL: StringName = &"shot/bomb_ball"
 const GLITTER: StringName = &"shot/glitter"
 const SPARKLE: StringName = &"shot/sparkle"
@@ -102,6 +105,10 @@ const ZIPPER_TEETH_COLOR: Color = Color("#dfeef4")
 const VOLLEY_HEAD_RADIUS: float = 6.0
 ## Snow Day's frost patch, on-screen radius as baked (tinted by `Snowmen.patch_color`).
 const FROST_RADIUS: float = 40.0
+## Hopscotch Mortar's chalk square (side) and Bear Slam's paw print (radius), on-screen size as
+## baked; both white, tinted by their rules (spec 11 §4.7).
+const CHALK_SIDE: float = 60.0
+const PAW_PRINT_RADIUS: float = 40.0
 ## Evolved weapons' shots (spec 02 §20): their own soft colours, never enemy red/orange.
 ## Banana Split (#341): a ripe lemon-yellow banana in the air (its trail stays mint), and an
 ## opened peel with three floppy flaps on the floor, pale inside.
@@ -114,8 +121,8 @@ const VOLLEY_SHAFT_COLOR: Color = Color("#dfe3ee")
 const VOLLEY_HEAD_COLOR: Color = Color("#b45cc4")
 const STORM_NEEDLE_COLOR: Color = Color("#a8dcff")
 const STORM_EYE_COLOR: Color = Color("#f4fbff")
-const BOMB_COLOR: Color = Color("#6fd3c6")
-const BOMB_STRAND_COLOR: Color = Color("#2f8f86")
+const BOMB_COLOR: Color = Color("#3fd0dc")
+const BOMB_STRAND_COLOR: Color = Color("#1f8792")
 ## Glitter speck (trail) and sparkle pop (hit flash): white felt stars, tinted by the ShotLook.
 const GLITTER_RADIUS: float = 5.0
 const SPARKLE_RADIUS: float = 30.0
@@ -141,8 +148,8 @@ const SNOWMAN_NOSE_COLOR: Color = Color("#f0cfae")
 const SNOWMAN_EYE_COLOR: Color = Color("#5d5a6e")
 const SNOWMAN_SCARF_COLOR: Color = Color("#62bdf0")
 ## Bear Slam (spec 10 §3): a bigger honey-cream paw swipe.
-const BEAR_PAW_COLOR: Color = Color("#f2e2bd")
-const BEAR_PAW_CLAW_COLOR: Color = Color("#a49882")
+const BEAR_PAW_COLOR: Color = Color("#e8bc52")
+const BEAR_PAW_CLAW_COLOR: Color = Color("#9c8448")
 ## Cat's Cradle (spec 11 §4.1, §4.7): a big violet yarn ball.
 const CRADLE_YARN_COLOR: Color = Color("#b873ee")
 const CRADLE_STRAND_COLOR: Color = Color("#7a45a8")
@@ -156,8 +163,8 @@ const COMFY_AURA_COLOR: Color = Color("#efe4cc")
 const COMFY_AURA_MIDDLE_COLOR: Color = Color("#f6efdf")
 const COMFY_TUFT_COLOR: Color = Color("#f3ead6")
 ## Hopscotch Mortar (spec 11 §4.4): a bigger mint thimble with deeper dimples.
-const HOPSCOTCH_COLOR: Color = Color("#b4dccf")
-const HOPSCOTCH_DOT_COLOR: Color = Color("#6c968a")
+const HOPSCOTCH_COLOR: Color = Color("#6fd6ad")
+const HOPSCOTCH_DOT_COLOR: Color = Color("#3a8a6c")
 ## Lasso Lash (spec 11 §4.5, §4.7): a thick rope-gold crescent, twisted like a rope, with a big
 ## lasso loop at its tip.
 const LASSO_COLOR: Color = Color("#e0b040")
@@ -167,8 +174,8 @@ const LASSO_LOOP_COLOR: Color = Color("#c79a35")
 const LASSO_THICKNESS: float = 0.32
 const LASSO_TWISTS: int = 12
 ## Unzipper (spec 11 §4.6): a sea-green zipper with pale teeth.
-const UNZIPPER_COLOR: Color = Color("#8fd1c1")
-const UNZIPPER_TEETH_COLOR: Color = Color("#e4f5f0")
+const UNZIPPER_COLOR: Color = Color("#2fb3a8")
+const UNZIPPER_TEETH_COLOR: Color = Color("#dbf7f2")
 
 
 static func make_parts() -> Dictionary[StringName, FeltPiece]:
@@ -185,12 +192,17 @@ static func make_parts() -> Dictionary[StringName, FeltPiece]:
 		DISC: _disc(),
 		DUST: _dust(),
 		BURST: _burst(),
+		BOMB_BURST: _burst(BOMB_COLOR, BOMB_STRAND_COLOR),
 		WHIP: _whip(),
 		ZIPPER: _zipper(),
 		SPLIT_PEEL: _banana(SPLIT_PEEL_COLOR, SPLIT_RIDGE_COLOR),
 		FLOOR_PEEL: _floor_peel(),
 		VOLLEY_PIN: _pin(VOLLEY_SHAFT_COLOR, VOLLEY_HEAD_COLOR, VOLLEY_HEAD_RADIUS),
 		FROST: _frost(),
+		CHALK_SQUARES[0]: _chalk(1),
+		CHALK_SQUARES[1]: _chalk(2),
+		CHALK_SQUARES[2]: _chalk(3),
+		PAW_PRINT: _paw_print(),
 		STORM_NEEDLE: _needle(STORM_NEEDLE_COLOR, STORM_EYE_COLOR),
 		BOMB_BALL: _yarn(BOMB_COLOR, BOMB_STRAND_COLOR),
 		GLITTER: _star(GLITTER_RADIUS, 4),
@@ -207,7 +219,7 @@ static func make_parts() -> Dictionary[StringName, FeltPiece]:
 		COMFY_TUFT: _cloud(COMFY_TUFT_COLOR),
 		HOPSCOTCH_THIMBLE: _thimble(HOPSCOTCH_COLOR, HOPSCOTCH_DOT_COLOR),
 		LASSO: _lasso(),
-		UNZIPPER: _zipper(UNZIPPER_COLOR, UNZIPPER_TEETH_COLOR),
+		UNZIPPER: _zipper(UNZIPPER_COLOR, UNZIPPER_TEETH_COLOR, 1.7),
 		BULLET: _bullet(),
 		HAZARD: _hazard(),
 	}
@@ -461,6 +473,42 @@ static func _frost() -> FeltPiece:
 	return frost
 
 
+## A chalked hopscotch square with its number (1 to 3), in white chalk strokes (tinted where it is
+## used); CHALK_SIDE long.
+static func _chalk(number: int) -> FeltPiece:
+	var chalk: FeltPiece = FeltPiece.new()
+	chalk.soft = false
+	var half: float = CHALK_SIDE / 2.0 * UNITS
+	var square: PackedVector2Array = [
+		Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)
+	]
+	square.append(square[0])
+	chalk.add_line(square, Color.WHITE, 4.0 * UNITS)
+	var strokes: Array[PackedFloat32Array] = [
+		PackedFloat32Array([-6, -9, 1, -15, 1, 15]),
+		PackedFloat32Array([-9, -9, -4, -15, 6, -15, 9, -8, -9, 15, 10, 15]),
+		PackedFloat32Array([-9, -15, 9, -15, 0, -2, 9, 5, 4, 15, -9, 13]),
+	]
+	var digit: PackedVector2Array = FeltShapes.points(strokes[number - 1])
+	chalk.add_line(_scaled(digit, UNITS), Color.WHITE, 4.5 * UNITS)
+	return chalk
+
+
+## A bear's paw print, toes up: a wide pad and four toes (white, tinted where it is used);
+## PAW_PRINT_RADIUS across from the middle.
+static func _paw_print() -> FeltPiece:
+	var print_piece: FeltPiece = FeltPiece.new()
+	print_piece.soft = false
+	var unit: float = PAW_PRINT_RADIUS * UNITS
+	print_piece.polygon = FeltShapes.ellipse(Vector2(0.0, 0.3) * unit, Vector2(0.62, 0.5) * unit, 24)
+	print_piece.color = Color.WHITE
+	for toe: Vector2 in [
+		Vector2(-0.72, -0.28), Vector2(-0.27, -0.68), Vector2(0.27, -0.68), Vector2(0.72, -0.28)
+	]:
+		print_piece.add_layer(FeltShapes.circle(toe * unit, 0.22 * unit, 14), Color.WHITE)
+	return print_piece
+
+
 ## A flat dark ellipse with a pale rim (readable on the dark floor); fills SHADOW_RADIUS across.
 static func _shadow() -> FeltPiece:
 	var shadow: FeltPiece = FeltPiece.new()
@@ -505,17 +553,19 @@ static func _dust() -> FeltPiece:
 
 
 ## A round puff of yarn with loose strands sticking out; fills BURST_RADIUS.
-static func _burst() -> FeltPiece:
+static func _burst(
+	color: Color = YARN_COLOR, strand_color: Color = YARN_STRAND_COLOR
+) -> FeltPiece:
 	var burst: FeltPiece = FeltPiece.new()
 	burst.soft = false
 	var radius: float = BURST_RADIUS * UNITS
 	burst.polygon = FeltShapes.circle(Vector2.ZERO, radius * 0.85, 28)
-	burst.color = YARN_COLOR
+	burst.color = color
 	for i: int in 9:
 		var angle: float = TAU * i / 9.0
 		var root: Vector2 = Vector2.from_angle(angle) * radius * 0.5
 		var tip: Vector2 = Vector2.from_angle(angle + 0.2) * radius
-		burst.add_line([root, tip], YARN_STRAND_COLOR, 2.0 * UNITS)
+		burst.add_line([root, tip], strand_color, 2.0 * UNITS)
 	return burst
 
 
@@ -591,7 +641,7 @@ static func _paw(color: Color = PAW_COLOR, claw_color: Color = PAW_CLAW_COLOR) -
 
 ## A zipper from the pivot along +x, ZIPPER_LENGTH long, with teeth and a pull tab at the end.
 static func _zipper(
-	color: Color = ZIPPER_COLOR, teeth_color: Color = ZIPPER_TEETH_COLOR
+	color: Color = ZIPPER_COLOR, teeth_color: Color = ZIPPER_TEETH_COLOR, chunky: float = 1.0
 ) -> FeltPiece:
 	var zipper: FeltPiece = FeltPiece.new()
 	zipper.soft = false
@@ -601,13 +651,15 @@ static func _zipper(
 		PackedFloat32Array([0, -half_width, length, -half_width, length, half_width, 0, half_width])
 	)
 	zipper.color = color
-	var tooth: float = 4.0 * UNITS
+	var tooth: float = 4.0 * UNITS * chunky
 	for i: int in int(length / (tooth * 2.0)):
 		var x: float = i * tooth * 2.0 + (tooth if i % 2 == 1 else 0.0)
 		var side: float = -1.0 if i % 2 == 0 else 1.0
-		var box: Rect2 = Rect2(x, minf(0.0, side * half_width * 0.8), tooth, half_width * 0.8)
+		var height: float = half_width * 0.8 * chunky
+		var box: Rect2 = Rect2(x, minf(0.0, side * height), tooth, height)
 		zipper.add_layer(_rect_points(box), teeth_color)
-	var tab: PackedVector2Array = FeltShapes.ellipse(Vector2(length, 0.0), Vector2(4, 7) * UNITS)
+	var tab_size: Vector2 = Vector2(4, 7) * UNITS * chunky * chunky
+	var tab: PackedVector2Array = FeltShapes.ellipse(Vector2(length, 0.0), tab_size)
 	zipper.add_layer(tab, teeth_color)
 	return zipper
 

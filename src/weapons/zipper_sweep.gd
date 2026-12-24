@@ -17,3 +17,11 @@ extends Resource
 @export var seam_color: Color = Color(0.9, 0.97, 0.95, 0.6)
 @export var seam_width: float = 10.0
 @export var seam_seconds: float = 0.25
+## Looks (spec 11 §4.7, teal). The open seam on the floor between the halves: colour, how far it
+## reaches (share of the beam) and how many pieces its far edge has (odd: dashed stitches).
+@export var wedge_color: Color = Color(0.18, 0.7, 0.66, 0.2)
+@export var wedge_reach: float = 0.6
+@export var wedge_steps: int = 17
+## Sparkles along the middle as it zips shut.
+@export var seam_sparkles: int = 8
+@export var seam_sparkle_radius: float = 16.0

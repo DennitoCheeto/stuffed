@@ -27,16 +27,20 @@ damage = 40.0
 stun = 0.6
 push = 160.0
 ring_seconds = 0.35
-ring_color = Color(0.95, 0.89, 0.74, 0.8)
+ring_color = Color(0.96, 0.86, 0.5, 0.8)
+print_color = Color(0.86, 0.66, 0.2, 0.6)
+print_seconds = 1.2
+swipe_print_radius = 24.0
+slam_print_radius = 70.0
 
 [sub_resource type="Resource" id="Resource_look"]
 script = ExtResource("5_look")
 part = &"shot/bear_paw"
 size = 1.2
-trail_color = Color(1, 0.95, 0.82, 0.45)
+trail_color = Color(0.98, 0.92, 0.6, 0.55)
 trail_amount = 10
 trail_seconds = 0.3
-flash_color = Color(1, 0.97, 0.88, 0.5)
+flash_color = Color(0.98, 0.93, 0.6, 0.65)
 flash_radius = 28.0
 
 [resource]
