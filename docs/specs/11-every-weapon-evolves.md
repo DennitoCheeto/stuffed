@@ -129,6 +129,43 @@ expected a cooler aura effect."* The cloud itself now changes:
 - *Plays differently:* instead of a thin line, it covers a wide wedge towards the cursor; you point it at the
   middle of a crowd.
 
+### 4.7 Evolved looks v2: every evolution as readable as Banana Split (playtest round 2, #399)
+
+PO playtest 2026-11-29: *"the bananas look very cool, the other evolved weapons could get a visual update."*
+Look board with real in-game screenshots: https://claude.ai/artifact/5r9aTztA3XhcsPpnwXwpxc (PO approved
+2026-12-04: recipe, order, Comfy Cloud waits, louder colours OK). In a crowd most evolutions look like their base
+weapon; own shots are drawn under the zombies (rule 9), so small pale shots vanish.
+
+**The recipe.** Every evolution gets the four things that make Banana Split read at a glance:
+
+1. **Its own signature colour**, clearly different from the base weapon's (never the zombies' red/orange).
+2. **A big object you recognise**, big enough to see between zombies (about 2× the base shot where it is small).
+3. **It leaves something behind** on the floor for a moment (as the peels do).
+4. **A pop on every hit** in its colour (sparkle/star pop).
+
+Gameplay and numbers do not change; only looks (sizes, colours, short-lived floor marks, pops). Look numbers
+(colours, sizes, how long marks stay) live in the evolved weapon's `.tres` (rule 8).
+
+| Evolution | Signature colour | What changes |
+|---|---|---|
+| Lasso Lash | rope gold | Thick gold rope arc on every lash; the roped zombie gets a visible loop and a rope line to the hero while swung, with a swirl trail; a big "snip" pop with stars where it lands |
+| Bowling Buttons | cornflower blue | Buttons about 2× bigger and spinning; tumbling zombies get a short speed streak; a strike bursts into little pin-stars; buttons bounce and lie on the floor for ~0.5 s |
+| Cat's Cradle | violet | Threads about 2× thicker in a stronger violet; ball about 2× bigger in the same colour; a twang sparkle along a thread when it cuts |
+| Pincushion Volley | plum heads, silver pins | Pins about 2× bigger with a big plum head; each chain jump draws a quick silver thread zig-zag between zombies; pins stick in the zombie for a moment |
+| Sewing Storm | ice blue | Bigger ice-blue needles with a thread tail; the sewing thread between stitched zombies reads clearly; a stitch-up pop when it pulls tight |
+| Snow Day | frost white and sky | Bigger snowball with a sky-blue trail; a frost patch on the floor for ~1 s where it hits; bigger snowmen with a sky-blue scarf |
+| Hopscotch Mortar | chalk mint | Bigger thimble; each landing leaves a chalk hopscotch square with its number (1, 2, 3) that fades; stars on the last landing |
+| Unzipper | teal | The halves look like zipper teeth with a big zipper pull at each tip; the swept wedge shows an open seam on the floor that zips shut with a sparkle line |
+| Yarn Bomb | turquoise | Bigger bomb ball; a bigger burst of yarn bits when the knot pops |
+| Bear Slam | honey | A paw print on the floor that fades |
+
+- **Banana Split** is the reference and stays as it is. **Comfy Cloud** waits until the PO has played its v2
+  aura (§4.3b).
+- **Readability (rule 9):** every new colour and mark is in the colour sweeps (quieter than the zombies' ink on
+  every floor, dusk too); the "own effects" setting still dims all of it.
+- **Performance:** floor marks and pops are pooled or batched; the benchmark with all evolutions at once
+  (`--evolutions`) has at most **+10 draw calls** over `main` before #399 and no worse worst frame.
+
 ## 5. Where it shows (all from the data, nothing hand-made)
 
 - **Weapon cards:** the partner icon (already there).
@@ -193,6 +230,14 @@ id goes into `hints_seen`. Test: the Scrapbook save/reload test covers a new evo
 - **AC-129** The new visuals pass the colour sweeps; the benchmark stays within §10.
 - **AC-130** (#398) The evolved Comfy Cloud has its own aura look (turning seam, circling tufts, breathing) and
   every 2.5 s sends out a comfy wave that hits each zombie it passes once and pushes it back; bosses are not pushed.
+- **AC-132** (#399) Lasso Lash, Bowling Buttons and Cat's Cradle have the §4.7 looks: signature colour, bigger
+  shot, the floor mark / visible rope, and a hit pop in their colour.
+- **AC-133** (#399) Pincushion Volley, Sewing Storm and Snow Day have the §4.7 looks (chain thread, needle thread
+  tails, frost patches, bigger shots, pops).
+- **AC-134** (#399) Hopscotch Mortar, Unzipper, Yarn Bomb and Bear Slam have the §4.7 touches (chalk squares,
+  zipper teeth and seam, bigger bomb burst, paw print).
+- **AC-135** (#399) All §4.7 visuals pass the colour sweeps; the benchmark stays within §4.7.
+- **P-45** (playtest) I can tell every evolved weapon from its base weapon at a glance, in a crowd.
 - **P-43** (playtest) I now max any weapon, not just the six that used to evolve.
 - **P-44** (playtest) Each of the six new evolutions made me play a bit differently.
 
@@ -212,7 +257,7 @@ id goes into `hints_seen`. Test: the Scrapbook save/reload test covers a new evo
 
 - Evolutions for BamBam and Robbar (they have no own weapon yet), double evolutions (evolving an evolved weapon),
   evolutions with two items.
-- Changes to the six existing evolutions.
+- Changes to how the six existing evolutions play (§4.7 only changes their looks).
 - New weapons or items.
 
 ## 14. Proposed tickets (after approval)
@@ -225,3 +270,9 @@ id goes into `hints_seen`. Test: the Scrapbook save/reload test covers a new evo
 
 Tickets 1-3 each add their evolutions with sting, look, recipe and scenario tests; ticket 4 closes the readability
 and performance check over all six.
+
+Evolved looks v2 (#399, §4.7), each ticket keeps the colour sweeps and the benchmark green (AC-135):
+
+5. Looks 1: Lasso Lash, Bowling Buttons, Cat's Cradle — AC-132
+6. Looks 2: Pincushion Volley, Sewing Storm, Snow Day — AC-133
+7. Looks 3: Hopscotch Mortar, Unzipper, Yarn Bomb, Bear Slam — AC-134
