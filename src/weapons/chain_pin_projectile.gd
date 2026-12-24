@@ -51,9 +51,10 @@ func hurt(zombie: Zombie, amount: float, push: Vector2) -> void:
 
 ## The chain's zig-zag to this zombie, and a pin left sticking in it (spec 11 §4.7).
 func _leave_marks(zombie: Zombie, at: Vector2) -> void:
-	var volley: PincushionVolley = weapon as PincushionVolley
-	if generation > 0 and volley != null:
-		volley.threads.add(_thread_from, at)
+	# Found by name: naming the weapon's class here would make a script cycle (leaks on exit).
+	var threads: ChainThreads = weapon.get_node_or_null(NodePath(ChainThreads.NAME)) as ChainThreads
+	if generation > 0 and threads != null:
+		threads.add(_thread_from, at)
 		_thread_from = at
 	if _stuck_left > 0:
 		_stuck_left -= 1

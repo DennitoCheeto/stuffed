@@ -85,15 +85,15 @@ func _leave_chalk() -> void:
 	var hops: HopscotchHops = _hops()
 	if hops == null:
 		return
-	var square: ChalkSquareProjectile = manager.spawn(ChalkSquareProjectile) as ChalkSquareProjectile
-	square.chalk(weapon, global_position, blast_radius(), hop + 1)
+	var shot: Projectile = manager.spawn(ChalkSquareProjectile)
+	(shot as ChalkSquareProjectile).chalk(weapon, global_position, blast_radius(), hop + 1)
 	if hops_left() > 0:
 		return
+	var at: Vector2 = global_position
 	var color: Color = hops.star_color
+	var size: float = hops.star_radius
 	var seconds: float = hops.star_seconds
-	SparkleProjectile.burst(
-		manager, weapon, global_position, hops.stars, color, hops.star_radius, seconds, hops.star_speed
-	)
+	SparkleProjectile.burst(manager, weapon, at, hops.stars, color, size, seconds, hops.star_speed)
 
 
 func _hops() -> HopscotchHops:

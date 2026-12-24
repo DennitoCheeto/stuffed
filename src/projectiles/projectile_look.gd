@@ -322,7 +322,7 @@ static func _flap(width: float, reach: float = 1.0) -> PackedVector2Array:
 static func _pin(
 	shaft_color: Color = PIN_SHAFT_COLOR,
 	head_color: Color = PIN_HEAD_COLOR,
-	head_radius: float = 4.0
+	head_radius: float = 4.0,
 ) -> FeltPiece:
 	var pin: FeltPiece = FeltPiece.new()
 	pin.soft = false
@@ -480,7 +480,10 @@ static func _chalk(number: int) -> FeltPiece:
 	chalk.soft = false
 	var half: float = CHALK_SIDE / 2.0 * UNITS
 	var square: PackedVector2Array = [
-		Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half)
+		Vector2(-half, -half),
+		Vector2(half, -half),
+		Vector2(half, half),
+		Vector2(-half, half),
 	]
 	square.append(square[0])
 	chalk.add_line(square, Color.WHITE, 4.0 * UNITS)
@@ -500,11 +503,16 @@ static func _paw_print() -> FeltPiece:
 	var print_piece: FeltPiece = FeltPiece.new()
 	print_piece.soft = false
 	var unit: float = PAW_PRINT_RADIUS * UNITS
-	print_piece.polygon = FeltShapes.ellipse(Vector2(0.0, 0.3) * unit, Vector2(0.62, 0.5) * unit, 24)
+	var pad: Vector2 = Vector2(0.62, 0.5) * unit
+	print_piece.polygon = FeltShapes.ellipse(Vector2(0.0, 0.3) * unit, pad, 24)
 	print_piece.color = Color.WHITE
-	for toe: Vector2 in [
-		Vector2(-0.72, -0.28), Vector2(-0.27, -0.68), Vector2(0.27, -0.68), Vector2(0.72, -0.28)
-	]:
+	var toes: PackedVector2Array = [
+		Vector2(-0.72, -0.28),
+		Vector2(-0.27, -0.68),
+		Vector2(0.27, -0.68),
+		Vector2(0.72, -0.28),
+	]
+	for toe: Vector2 in toes:
 		print_piece.add_layer(FeltShapes.circle(toe * unit, 0.22 * unit, 14), Color.WHITE)
 	return print_piece
 
