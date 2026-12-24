@@ -22,11 +22,11 @@ card_text = "3 balls that bounce between 10 zombies and unwind: each bounce leav
 [sub_resource type="Resource" id="Resource_look"]
 script = ExtResource("4_look")
 part = &"shot/cradle_yarn"
-size = 1.25
-trail_color = Color(0.91, 0.82, 0.97, 0.5)
+size = 2.0
+trail_color = Color(0.84, 0.68, 0.97, 0.5)
 trail_amount = 12
 trail_seconds = 0.4
-flash_color = Color(0.94, 0.88, 0.99, 0.5)
+flash_color = Color(0.86, 0.72, 1, 0.6)
 flash_radius = 24.0
 
 [sub_resource type="Resource" id="Resource_cradle"]
@@ -36,10 +36,14 @@ thread_damage = 4.0
 thread_interval = 0.5
 max_threads = 20
 thread_reach = 6.0
-thread_width = 3.0
-thread_color = Color(0.86, 0.74, 0.95, 0.6)
+thread_width = 6.0
+thread_color = Color(0.72, 0.45, 0.93, 0.8)
 fade_seconds = 0.4
 snag_radius = 28.0
+twang_sparkles = 2
+twang_radius = 16.0
+twang_seconds = 0.3
+twang_color = Color(0.88, 0.75, 1, 0.75)
 
 [resource]
 script = ExtResource("1_stats")

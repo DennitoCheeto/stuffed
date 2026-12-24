@@ -9,8 +9,9 @@ const NAME: StringName = &"CradleThreads"
 
 ## The weapon whose threads these are (its numbers and its tally row).
 var weapon: Weapon
-## Zombie hits from threads so far (for tests).
+## Zombie hits from threads so far, and twangs (a thread that cut someone sparkles) (for tests).
 var hits: int = 0
+var twangs: int = 0
 
 ## One entry per thread, oldest first: its two ends, its age and the seconds until it hurts again.
 var _from: PackedVector2Array = []
@@ -85,6 +86,7 @@ func _hurt_along(from: Vector2, to: Vector2, cradle: YarnCradle, manager: EnemyM
 	var middle: Vector2 = (from + to) / 2.0
 	var half: float = from.distance_to(to) / 2.0
 	var damage: float = cradle.thread_damage * weapon.damage_scale()
+	var cut: int = hits
 	for zombie: Zombie in manager.query_circle(middle, half + cradle.thread_reach):
 		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(zombie.position, from, to)
 		var reach: float = cradle.thread_reach + zombie.radius()
@@ -92,6 +94,20 @@ func _hurt_along(from: Vector2, to: Vector2, cradle: YarnCradle, manager: EnemyM
 			continue
 		hits += 1
 		manager.damage(zombie, damage, Vector2.ZERO, weapon)
+	if hits > cut:
+		_twang(from, to, cradle)
+
+
+## The thread cut someone: little violet sparkles pop along it (not with Flashes off).
+func _twang(from: Vector2, to: Vector2, cradle: YarnCradle) -> void:
+	var shots: ProjectileManager = weapon.projectiles()
+	if shots == null or not GameSettings.flashes:
+		return
+	twangs += 1
+	for i: int in cradle.twang_sparkles:
+		var at: Vector2 = from.lerp(to, randf_range(0.15, 0.85))
+		var sparkle: SparkleProjectile = shots.spawn(SparkleProjectile) as SparkleProjectile
+		sparkle.pop(weapon, at, cradle.twang_color, cradle.twang_radius, cradle.twang_seconds)
 
 
 func _process(_delta: float) -> void:

@@ -82,9 +82,14 @@ func _boost(factor: float) -> void:
 func hurt(zombie: Zombie, amount: float, push: Vector2) -> void:
 	var at: Vector2 = zombie.global_position
 	manager.enemies.damage(zombie, amount, push, weapon)
+	sparkle_at(at)
+
+
+## Leaves the evolved look's sparkle pop at `at` (nothing for a plain shot or with Flashes off).
+func sparkle_at(at: Vector2) -> void:
 	if look != null and look.flash_radius > 0.0 and GameSettings.flashes:
-		var pop: SparkleProjectile = manager.spawn(SparkleProjectile) as SparkleProjectile
-		pop.launch(self, at)
+		var sparkle: SparkleProjectile = manager.spawn(SparkleProjectile) as SparkleProjectile
+		sparkle.launch(self, at)
 
 
 ## Moves the shot by one physics frame. Returns false when it is done (back to the pool).

@@ -1,0 +1,233 @@
+extends "res://tests/scenarios/run_scenario.gd"
+## Scenario (spec 11 §4.7, AC-132): Lasso Lash, Bowling Buttons and Cat's Cradle get Banana
+## Split's four ingredients. Lasso Lash: gold stars on the zombies a lash hits, a gold rope and a
+## loop around the roped zombie with a swirl behind it, and a burst of stars where the snip lands.
+## Bowling Buttons: buttons that bounce onto the floor and lie there for a moment, and a strike that
+## bursts into stars. Cat's Cradle: a thread that cuts zombies twangs with violet sparkles. Flashes
+## off skips the star bursts. Colours and sizes: tests/unit/test_evolved_looks_v2.gd; colour sweeps:
+## test_12_evolution_readability.gd and test_clarity_ladder.gd.
+
+const SHAMBLER: EnemyStats = preload("res://data/enemies/shambler.tres")
+const LASSO: WeaponStats = preload("res://data/weapons/lasso_lash.tres")
+const BOWLING: WeaponStats = preload("res://data/weapons/bowling_buttons.tres")
+const CRADLE: WeaponStats = preload("res://data/weapons/cats_cradle.tres")
+## Health that no hit in these scenarios can take away.
+const TOUGH: float = 100000.0
+
+var run: Run
+
+
+func before_each() -> void:
+	RecipeBook.seen.clear()
+	GameSettings.flashes = true
+	await super()
+
+
+func after_each() -> void:
+	RecipeBook.seen.clear()
+	GameSettings.flashes = true
+	super()
+
+
+func _quiet_run() -> void:
+	run = await start_run()
+	run.spawner.active = false
+	run.pickups.process_mode = Node.PROCESS_MODE_DISABLED
+	disarm(first_player())
+	first_player().invincible = true
+	first_player().facing = Vector2.RIGHT
+
+
+## Gives player 1 the recipe of `evolved_id` and evolves it with a gift box. Returns the weapon
+## (its own attacks stopped: the tests call `attack` themselves).
+func _evolve(evolved_id: StringName) -> Weapon:
+	var pool: UpgradePool = run.upgrade_pool
+	var evolution: EvolutionDef = pool.evolution_into(evolved_id)
+	var hero: Player = first_player()
+	var base: UpgradeDef = pool.find(evolution.weapon)
+	hero.add_weapon(base.weapon).level = base.top_level()
+	hero.apply_upgrade(UpgradeOffer.new(pool.find(evolution.partner), 1))
+	run.drop_gift_box(hero.global_position)
+	await _wait_until(run.gift_screen.is_open, 1.0)
+	run.gift_screen.close()
+	await wait_physics_frames(1)
+	var evolved: Weapon = hero.weapon(evolved_id)
+	if evolved != null:
+		evolved.set_physics_process(false)
+	# Let the evolution's slow motion and first big attack pass.
+	await _wait_seconds(1.5)
+	return evolved
+
+
+func _zombie(at: Vector2) -> Zombie:
+	var zombie: Zombie = run.enemies.spawn(SHAMBLER, at)
+	zombie.health = TOUGH
+	zombie.max_health = TOUGH
+	zombie.move_speed = 0.0
+	return zombie
+
+
+## Waits up to `seconds` until `done` returns true.
+func _wait_until(done: Callable, seconds: float) -> bool:
+	for i: int in roundi(seconds * FPS):
+		if done.call():
+			return true
+		await wait_physics_frames(1)
+	return done.call()
+
+
+## Waits `seconds` of run time (slow motion right after an evolution stretches frames).
+func _wait_seconds(seconds: float) -> void:
+	var until: float = run.elapsed + seconds
+	await _wait_until(_reached.bind(until), seconds * 4.0 + 1.0)
+
+
+func _reached(until: float) -> bool:
+	return run.elapsed >= until
+
+
+## Star pops of `weapon` on screen right now in `color` (its alpha fades, so only rgb counts).
+func _stars(weapon: Weapon, color: Color) -> Array[SparkleProjectile]:
+	var found: Array[SparkleProjectile] = []
+	for shot: Projectile in run.projectiles.fired_by(weapon):
+		if not shot is SparkleProjectile:
+			continue
+		var tint: Color = shot.modulate
+		var gap: float = absf(tint.r - color.r) + absf(tint.g - color.g) + absf(tint.b - color.b)
+		if gap < 0.01:
+			found.append(shot as SparkleProjectile)
+	return found
+
+
+func _floor_buttons(weapon: Weapon) -> int:
+	var count: int = 0
+	for shot: Projectile in run.projectiles.fired_by(weapon):
+		if shot is FloorButtonProjectile:
+			count += 1
+	return count
+
+
+func _has_floor_buttons(weapon: Weapon) -> bool:
+	return _floor_buttons(weapon) > 0
+
+
+func _is_idle(lasso: LassoLash) -> bool:
+	return not lasso.rope.is_busy()
+
+
+func _has_strike(bowling: BowlingButtons) -> bool:
+	return bowling.lane.strikes > 0
+
+
+func _has_twang(cradle: CatsCradle) -> bool:
+	return cradle.threads.twangs > 0
+
+
+func test_ac132_a_lash_pops_gold_stars_on_the_zombies_it_hits() -> void:
+	await _quiet_run()
+	var lasso: LassoLash = await _evolve(&"lasso_lash") as LassoLash
+	var hero: Vector2 = first_player().global_position
+	for i: int in 8:
+		_zombie(hero + Vector2(110, -70 + i * 20))
+	assert_true(lasso.attack())
+	var stars: Array[SparkleProjectile] = _stars(lasso, LASSO.shot_look.flash_color)
+	assert_eq(stars.size(), LASSO.lasso_throw.lash_pops, "a star on hit zombies, at most 5")
+
+
+func test_ac132_the_roped_zombie_gets_a_loop_a_swirl_and_a_snip_burst() -> void:
+	await _quiet_run()
+	var lasso: LassoLash = await _evolve(&"lasso_lash") as LassoLash
+	var rules: LassoThrow = LASSO.lasso_throw
+	var roped: Zombie = _zombie(first_player().global_position + Vector2(rules.swing_radius, 0))
+	assert_eq(lasso.rope.loop_radius(), 0.0, "no loop while idle")
+	assert_true(lasso.rope.rope_in(Vector2.RIGHT))
+	await _wait_seconds(rules.swing_seconds * 0.5)
+	assert_gt(lasso.rope.loop_radius(), roped.radius(), "a rope loop around the roped zombie")
+	var swirl: PackedVector2Array = lasso.rope.swirl()
+	assert_gt(swirl.size(), 3, "a swirl behind it")
+	assert_lte(swirl.size(), rules.swirl_spots, "a short one")
+	assert_gt(swirl[0].distance_to(swirl[swirl.size() - 1]), 20.0, "along its path")
+	await _wait_until(_is_idle.bind(lasso), 2.0)
+	var landed: Vector2 = roped.position
+	var stars: Array[SparkleProjectile] = _stars(lasso, rules.snip_color)
+	assert_eq(stars.size(), rules.snip_stars + 1, "one big star and a ring of small ones")
+	var biggest: float = 0.0
+	for star: SparkleProjectile in stars:
+		biggest = maxf(biggest, star.radius())
+	assert_gt(biggest, LASSO.shot_look.flash_radius, "the snip pop is bigger than a hit pop")
+	await wait_physics_frames(6)
+	var flying: int = 0
+	for star: SparkleProjectile in stars:
+		if star.drift != Vector2.ZERO and star.global_position.distance_to(landed) > 12.0:
+			flying += 1
+	assert_eq(flying, rules.snip_stars, "the small stars fly out")
+
+
+func test_ac132_bowling_buttons_bounce_onto_the_floor_and_lie_there_a_moment() -> void:
+	await _quiet_run()
+	var bowling: BowlingButtons = await _evolve(&"bowling_buttons") as BowlingButtons
+	_zombie(first_player().global_position + Vector2(120, 0))
+	assert_true(bowling.attack())
+	assert_true(await _wait_until(_has_floor_buttons.bind(bowling), 2.0), "buttons land")
+	var count: int = _floor_buttons(bowling)
+	assert_eq(count, BOWLING.levels[0].count, "every button lies on the floor")
+	await _wait_seconds(BOWLING.zombie_bowling.floor_seconds * 0.5)
+	assert_gt(_floor_buttons(bowling), 0, "still there half way")
+	await _wait_seconds(BOWLING.zombie_bowling.floor_seconds * 0.5 + 0.1)
+	assert_eq(_floor_buttons(bowling), 0, "gone after half a second")
+
+
+func test_ac132_a_strike_bursts_into_blue_stars() -> void:
+	await _quiet_run()
+	var bowling: BowlingButtons = await _evolve(&"bowling_buttons") as BowlingButtons
+	var hero: Vector2 = first_player().global_position
+	var front: Zombie = _zombie(hero + Vector2(300, 0))
+	var gap: float = front.radius() * 2.0 + 2.0
+	for angle: float in [0.0, PI / 4.0, -PI / 4.0]:
+		_zombie(front.position + Vector2.from_angle(angle) * gap)
+	var rules: ZombieBowling = BOWLING.zombie_bowling
+	assert_eq(_stars(bowling, rules.strike_color).size(), 0, "no stars before")
+	bowling.lane.tumble(front, Vector2.RIGHT)
+	assert_true(await _wait_until(_has_strike.bind(bowling), 1.0), "a strike")
+	assert_eq(_stars(bowling, rules.strike_color).size(), rules.strike_stars, "a burst of stars")
+
+
+func test_ac132_a_cutting_thread_twangs_with_violet_sparkles() -> void:
+	await _quiet_run()
+	var cradle: CatsCradle = await _evolve(&"cats_cradle") as CatsCradle
+	var hero: Vector2 = first_player().global_position
+	_zombie(hero + Vector2(40, 255))
+	cradle.threads.add(hero + Vector2(-150, 250), hero + Vector2(150, 250))
+	assert_true(await _wait_until(_has_twang.bind(cradle), 1.0), "the thread twangs as it cuts")
+	var rules: YarnCradle = CRADLE.yarn_cradle
+	var stars: Array[SparkleProjectile] = _stars(cradle, rules.twang_color)
+	assert_eq(stars.size(), rules.twang_sparkles, "sparkles along the thread")
+	for star: SparkleProjectile in stars:
+		assert_almost_eq(star.global_position.y, hero.y + 250.0, 1.0, "on the thread")
+
+
+func test_ac132_a_thread_cutting_nobody_stays_quiet() -> void:
+	await _quiet_run()
+	var cradle: CatsCradle = await _evolve(&"cats_cradle") as CatsCradle
+	var hero: Vector2 = first_player().global_position
+	cradle.threads.add(hero + Vector2(-150, 250), hero + Vector2(150, 250))
+	await _wait_seconds(1.1)
+	assert_eq(cradle.threads.twangs, 0, "no zombie, no twang")
+
+
+func test_ac132_flashes_off_skips_the_star_bursts() -> void:
+	await _quiet_run()
+	var lasso: LassoLash = await _evolve(&"lasso_lash") as LassoLash
+	GameSettings.flashes = false
+	var rules: LassoThrow = LASSO.lasso_throw
+	var hero: Vector2 = first_player().global_position
+	_zombie(hero + Vector2(rules.swing_radius, 0))
+	assert_true(lasso.attack())
+	assert_true(lasso.rope.rope_in(Vector2.RIGHT))
+	await _wait_until(_is_idle.bind(lasso), 2.0)
+	assert_eq(lasso.rope.snips, 1, "the snip still lands")
+	var shown: int = 0
+	for shot: Projectile in run.projectiles.fired_by(lasso):
+		if shot is SparkleProjectile:
+			shown += 1
+	assert_eq(shown, 0, "but no stars")

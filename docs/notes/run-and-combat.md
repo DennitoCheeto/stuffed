@@ -174,3 +174,15 @@
   renderer every `draw_circle` / `draw_arc` / polygon is roughly its own draw call; for draw-call hunts
   bisect by hiding nodes (HUD first) in a scratch copy of the benchmark. The fit check shows all 12
   recipes seen. Tests: `test_12_evolution_readability.gd`, `test_loadout_slot_frame.gd`.
+- Evolved looks v2, part 1 (#411, spec 11 §4.7, AC-132): look numbers on the behaviour sub-resources
+  (`LassoThrow`, `ZombieBowling`, `YarnCradle`) + the `ShotLook`. Star pops: `SparkleProjectile.pop(...)`
+  (own colour/size/time, optional `drift`) and static `SparkleProjectile.burst(...)` (a ring flying out;
+  skipped with Flashes off); `Projectile.sparkle_at(at)` is the look's normal hit pop (`hurt` uses it;
+  not named `pop`, that clashes with the sparkle's own). `WhipProjectile.hit_spots` (Lasso pops
+  `lash_pops` of them). `LassoRope`: `loop_radius()`, `swirl()`; rope + loop + swirl in one
+  `draw_multiline_colors`; snip burst in `_snip_pop`. Bowling: a button done flying spawns a pooled
+  `FloorButtonProjectile` (bounce, roll, fade; `floor_seconds`); a strike bursts in `BowlingLane`.
+  Cradle: `CradleThreads.twangs` (sparkles along a thread that cut someone). The strict hue check in
+  `test_evolved_looks` (≤ 50° with saturation ≥ 0.3 = danger) applies to trail/flash colours: gold
+  trails need hue > 50° (butter gold), the rope itself may be 42° (UiColors' line is 35°).
+  Tests: `test_12_evolved_looks_v2.gd`, `tests/unit/test_evolved_looks_v2.gd`.
