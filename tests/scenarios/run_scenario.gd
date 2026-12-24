@@ -41,6 +41,10 @@ func before_each() -> void:
 	main.quit_enabled = false
 	add_child_autofree(main)
 	sender = GutInputSender.new(Input)
+	# Deliver each event as it is sent. Buffered events only arrive with the next rendered frame,
+	# and after a hitch several physics frames (a whole tap) fit into one: the press came too late
+	# for `_unhandled_input`.
+	sender.set_auto_flush_input(true)
 	await wait_physics_frames(1)
 
 
