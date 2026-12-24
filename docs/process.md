@@ -13,8 +13,8 @@ Vision ──> Spec ──> Issues ──> Branch + Code + Tests ──> Pull Re
 |---|---------|-----|--------|
 | 1 | **Vision** | Product owner | `docs/specs/00-product-vision.md` |
 | 2 | **Feature spec** | Claude drafts, product owner approves | `docs/specs/NN-feature-name.md` with acceptance criteria |
-| 3 | **Issues** | Claude | Small GitHub issues, each doable in one PR |
-| 4 | **Implementation** | Claude | Branch per issue, code + tests |
+| 3 | **Issues** | Claude | Small GitHub issues; 2-4 related ones share a PR |
+| 4 | **Implementation** | Claude | Branch per PR, commit per issue, code + tests |
 | 5 | **Quality gate** | GitHub Actions | Lint, format, import (static typing), unit tests, **scenario tests** and a Windows build must pass. Document-only changes skip the game tests and the build. `main` only accepts a change once the **CI passed** check is green |
 | 6 | **Merge** | Claude | Change lands on `main` as soon as CI is green |
 | 7 | **Milestone acceptance** | Product owner | At the end of a milestone: play the build, accept or request changes |

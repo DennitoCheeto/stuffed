@@ -56,8 +56,10 @@ tools/          helper scripts (run tests, export)
 ## Hard rules
 
 1. **Spec first.** No feature code without an approved spec in `docs/specs/` and a GitHub issue.
-2. **Never commit directly to `main`.** One branch per issue: `feat/<issue-nr>-short-name`, `fix/...`, `chore/...`.
-3. **Small PRs.** One issue = one PR. Reference the issue (`Closes #12`).
+2. **Never commit directly to `main`.** One branch per PR: `feat/<issue-nr>-short-name` (first issue of a bundle), `fix/...`, `chore/...`.
+3. **Bundled PRs.** Put 2-4 related issues in one PR, with at least one commit per issue so each can be undone on
+   its own. Risky changes (anything touching saved progress) and spec PRs stay separate.
+   Close every issue in the PR description (`Closes #12, closes #13`).
 4. **Tests are part of done.** Pure logic (damage, XP curve, spawning rules, costs) needs unit tests.
    Every **player-visible acceptance criterion** of a spec gets a **scenario test** in `tests/scenarios/`
    (real scene, simulated input/frames, see `tests/scenarios/README.md`).
