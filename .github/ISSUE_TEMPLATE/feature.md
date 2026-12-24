@@ -1,6 +1,6 @@
 ---
 name: Feature
-about: A small, buildable piece of the game (one issue = one PR)
+about: A small, buildable piece of the game (related issues may share a PR)
 labels: feature
 ---
 
