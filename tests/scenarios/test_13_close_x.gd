@@ -102,3 +102,14 @@ func test_the_x_on_the_corkboard_page_closes_everything() -> void:
 	await _use_x("corkboard page", page.panel, page.close_button)
 	assert_false(town.menu.is_open(), "nothing of the menu stays")
 	assert_eq(town.process_mode, Node.PROCESS_MODE_INHERIT, "the town goes on")
+
+
+## The harness: a slow frame (as on a busy CI machine) packs several physics frames into one
+## rendered frame; a tap must still reach the menus.
+func test_a_tap_of_esc_still_arrives_after_a_slow_frame() -> void:
+	var town: Town = await go_to_town()
+	await wait_process_frames(1)
+	OS.delay_msec(300)
+	await wait_physics_frames(1)
+	await tap_action("pause")
+	assert_true(town.menu.is_open(), "the town menu is open")

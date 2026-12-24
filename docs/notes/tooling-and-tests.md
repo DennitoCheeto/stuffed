@@ -74,3 +74,7 @@
   new CI jobs to that job's `needs`. The "What changed" job skips tests and build when only `docs/` or
   top-level / `.github` markdown changed. Don't require the matrix job names: a skipped matrix never reports
   them.
+- Scenario input is flushed as it is sent (`sender.set_auto_flush_input(true)` in `run_scenario.gd`). Buffered
+  events only arrive with the next rendered frame; after a slow frame up to 8 physics frames share one, so a
+  `tap_action` could be over before `_unhandled_input` saw it (flaky "the town menu is open" on CI,
+  2026-12-24). A scenario making its own `GutInputSender` needs the same line.
