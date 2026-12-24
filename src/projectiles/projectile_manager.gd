@@ -25,6 +25,9 @@ var targets: Array[Player] = []
 
 var _pool: Dictionary[GDScript, Array] = {}
 var _friendly: Node2D
+## The players' shots by `Projectile.Layer`, inside `_friendly`. Floor marks and pops fade each at
+## their own pace, so a `BatchedShots` draws each of those layers in one call.
+var _layers: Array[Node2D] = []
 var _hostile: Node2D
 
 
@@ -34,6 +37,13 @@ func _ready() -> void:
 	_friendly.name = "Friendly"
 	_friendly.z_index = WorldLayers.OWN_SHOTS
 	add_child(_friendly)
+	for layer_name: String in Projectile.Layer:
+		var layer: Node2D = Node2D.new()
+		layer.name = layer_name.capitalize()
+		_friendly.add_child(layer)
+		_layers.append(layer)
+		if _layers.size() - 1 != Projectile.Layer.SHOTS:
+			_friendly.add_child(BatchedShots.new(layer))
 	_hostile = Node2D.new()
 	_hostile.name = "Hostile"
 	_hostile.z_index = HOSTILE_Z
@@ -55,7 +65,7 @@ func spawn(kind: GDScript) -> Projectile:
 		shot = kind.new() as Projectile
 		shot.manager = self
 		created += 1
-		(_hostile if shot.is_hostile() else _friendly).add_child(shot)
+		(_hostile if shot.is_hostile() else _layers[shot.layer()]).add_child(shot)
 	else:
 		shot = free_shots.pop_back()
 	shot.reset()

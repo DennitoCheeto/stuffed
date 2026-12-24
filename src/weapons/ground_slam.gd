@@ -13,4 +13,10 @@ extends Resource
 @export var push: float = 160.0
 ## The ring: seconds it takes to spread out and fade, its colour (soft, never a danger colour).
 @export var ring_seconds: float = 0.35
-@export var ring_color: Color = Color(0.95, 0.89, 0.74, 0.8)
+@export var ring_color: Color = Color(0.96, 0.86, 0.5, 0.8)
+## Looks (spec 11 §4.7, honey). The paw prints on the floor: colour, how long, and how wide (from
+## the middle, in pixels) under a swipe and under a slam.
+@export var print_color: Color = Color(0.86, 0.66, 0.2, 0.6)
+@export var print_seconds: float = 1.2
+@export var swipe_print_radius: float = 24.0
+@export var slam_print_radius: float = 70.0

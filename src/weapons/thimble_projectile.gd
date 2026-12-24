@@ -124,6 +124,8 @@ func advance(delta: float) -> bool:
 
 func _land() -> void:
 	landed = true
+	if trail != null:
+		trail.emitting = false
 	_thimble.visible = false
 	_shadow.visible = false
 	Sfx.play(&"hit", 0.7)
@@ -145,6 +147,33 @@ func _landed_on(_zombie: Zombie) -> void:
 	pass
 
 
+## An evolved ball's glitter trail: it follows the flying ball, not the ring on the floor.
+func _start_ball_trail() -> void:
+	var own: ShotLook = weapon.stats.shot_look
+	if own == null or own.trail_amount <= 0:
+		return
+	if trail == null:
+		trail = _new_trail()
+		trail.top_level = true
+		trail.z_index = 1
+		add_child(trail)
+	_tune_trail(own)
+	trail.global_position = _thimble.global_position
+	trail.modulate.a = GameSettings.own_effects
+	trail.restart()
+	trail.emitting = true
+
+
+## An evolved ball's sparkle pop on a zombie it hit (nothing with Flashes off).
+func _pop_on(zombie: Zombie) -> void:
+	var own: ShotLook = weapon.stats.shot_look
+	if own == null or not GameSettings.flashes:
+		return
+	var pop: SparkleProjectile = manager.spawn(SparkleProjectile) as SparkleProjectile
+	var color: Color = own.flash_color
+	pop.pop(weapon, zombie.global_position, color, own.flash_radius, own.flash_seconds)
+
+
 ## Thimble, its shadow and the ring's fill at `progress` (0 = thrown, 1 = landed).
 func _place(progress: float) -> void:
 	var arc: float = maxf(_from.distance_to(global_position) * ARC_HEIGHT, MIN_ARC)
@@ -158,6 +187,8 @@ func _place(progress: float) -> void:
 	# The fill hangs under the ring, so it is already scaled to the hit area.
 	_fill.scale = Vector2.ONE * progress
 	_fill.self_modulate.a = FILL_OPACITY
+	if trail != null:
+		trail.global_position = _thimble.global_position
 
 
 ## The landing at `after` (0 = just landed, 1 = gone): the ring thumps and fades, dust puffs.

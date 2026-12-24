@@ -22,11 +22,11 @@ card_text = "Bursts leave sticky yarn that slows and hurts; after 2 s it yanks z
 [sub_resource type="Resource" id="Resource_look"]
 script = ExtResource("4_look")
 part = &"shot/bomb_ball"
-size = 1.25
-trail_color = Color(0.624, 0.902, 0.863, 0.55)
+size = 2.0
+trail_color = Color(0.5, 0.88, 0.93, 0.6)
 trail_amount = 18
 trail_seconds = 0.5
-flash_color = Color(0.761, 0.949, 0.918, 0.5)
+flash_color = Color(0.62, 0.92, 0.96, 0.65)
 flash_radius = 30.0
 
 [sub_resource type="Resource" id="Resource_tangle"]
@@ -41,6 +41,11 @@ pop_seconds = 0.3
 pop_opacity = 0.4
 pop_size = 1.1
 pop_pitch = 0.5
+bits = 12
+bit_color = Color(0.55, 0.9, 0.95, 0.65)
+bit_radius = 17.0
+bit_seconds = 0.45
+bit_speed = 230.0
 
 [resource]
 script = ExtResource("1_stats")

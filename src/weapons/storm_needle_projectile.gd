@@ -134,6 +134,16 @@ func _sew(delta: float) -> void:
 		_snap(stitch)
 
 
+## Its tail right now: a short arc behind it on its circle (spec 11 §4.7), newest point first.
+func tail_points(length: float) -> PackedVector2Array:
+	var home: Vector2 = weapon.origin()
+	var sweep: float = length / maxf(radius, 1.0)
+	var points: PackedVector2Array = []
+	for i: int in 4:
+		points.append(home + Vector2.from_angle(angle - sweep * i / 3.0) * radius)
+	return points
+
+
 ## The thread pulls tight: every stitched zombie is dragged towards the hero and hit again.
 func _snap(stitch: StitchUp) -> void:
 	_thread.append(global_position)
@@ -143,9 +153,15 @@ func _snap(stitch: StitchUp) -> void:
 	var home: Vector2 = weapon.origin()
 	var damage: float = stitch.snap_damage * weapon.damage_scale()
 	var yanked: bool = false
+	var pops: int = stitch.max_pops if GameSettings.flashes else 0
 	for zombie: Zombie in stitched:
 		if not is_instance_valid(zombie) or zombie.dead:
 			continue
+		if pops > 0:
+			pops -= 1
+			var pop: SparkleProjectile = manager.spawn(SparkleProjectile) as SparkleProjectile
+			var color: Color = stitch.pop_color
+			pop.pop(weapon, zombie.global_position, color, stitch.pop_radius, stitch.pop_seconds)
 		hurt(zombie, damage, zombie.global_position.direction_to(home) * stitch.pull)
 		yanked = true
 	stitched.clear()

@@ -186,3 +186,19 @@
   `test_evolved_looks` (≤ 50° with saturation ≥ 0.3 = danger) applies to trail/flash colours: gold
   trails need hue > 50° (butter gold), the rope itself may be 42° (UiColors' line is 35°).
   Tests: `test_12_evolved_looks_v2.gd`, `tests/unit/test_evolved_looks_v2.gd`.
+- Evolved looks v2, part 2 (#412, AC-133): `ChainThreads` (child of `PincushionVolley`, silver zig-zags,
+  one draw call), `StuckPinProjectile`, `FrostPatchProjectile` (both pooled, looks only).
+  `StitchThreads` now draws stitch threads **and** needle tails (`segments` / `tails`) in one call.
+  Thimble-based shots never `dress`, so `SnowDayProjectile` runs its own trail (`Projectile._new_trail`,
+  `_tune_trail`, `top_level`, moved with the ball).
+- Evolved looks v2, part 3 (#413, AC-134): `ChalkSquareProjectile`, `PawPrintProjectile` (pooled
+  floor marks); `ZipperSeam` draws the open wedge (the halves report with `show_half`, so it never
+  refers to the projectile class) and the sparkle line; the ball trail and hit pop of lobbed shots live
+  in `ThimbleProjectile` (`_start_ball_trail`, `_pop_on`). Yarn Bomb has its own burst part
+  (`BOMB_BURST`); `BURST` stays the Yarn Cannon's pink. Zombies hide floor marks in a dense crowd
+  (own effects are under them, rule 9): screenshot with few zombies to check a mark.
+- **Draw-call trap (Compatibility renderer):** sprites with *differing* tints are not batched, one draw
+  call each (60 fading stars = 60 calls). Fading pops and floor marks therefore live in hidden layers of
+  `ProjectileManager` (`Projectile.layer()`), drawn by `BatchedShots` with
+  `draw_texture_rect_region` (1 call). A new short-lived, fading effect belongs in `Layer.MARKS` or
+  `Layer.POPS`; check with `tools/benchmark.gd -- --evolutions`.

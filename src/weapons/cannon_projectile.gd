@@ -67,6 +67,11 @@ func advance(delta: float) -> bool:
 	return true
 
 
+## The puff's felt part (Yarn Bomb has its own colour).
+func _burst_part() -> StringName:
+	return ProjectileLook.BURST
+
+
 func _burst() -> void:
 	burst = true
 	if trail != null:
@@ -76,7 +81,7 @@ func _burst() -> void:
 	for zombie: Zombie in manager.enemies.query_circle(global_position, _numbers.area):
 		var push: Vector2 = global_position.direction_to(zombie.position) * weapon.stats.knockback
 		hurt(zombie, _numbers.damage, push)
-	ProjectileLook.apply(self, ProjectileLook.BURST)
+	ProjectileLook.apply(self, _burst_part())
 	rotation = 0.0
 	scale = _burst_scale * burst_radius() / ProjectileLook.BURST_RADIUS * 0.7
 	modulate.a = BURST_OPACITY

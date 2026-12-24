@@ -2,7 +2,8 @@ extends SceneTree
 ## Frame-rate check for spec 02 §14 on a real PC (not headless): a run with 500 zombies around
 ## Banane, hundreds of player shots and enemy bullets kept topped up. Prints the average fps and
 ## draw calls, then quits. Run from the project folder:
-##   Godot_v4.7.2-stable_win64.exe --path . -s tools/benchmark.gd
+##   Godot_v4.7.2-stable_win64.exe --path . --position -6000,-6000 -s tools/benchmark.gd
+## (`--position` keeps the window off the screen.)
 ## Add `-- --shot=C:/path/frame.png` to also save one frame as a picture.
 ## Add `-- --siege` for the night siege (spec 07 §11): every building at its top level firing, all
 ## plushies helping and `SIEGE_ZOMBIES` zombies around the fort, at dusk in the town.
@@ -54,6 +55,8 @@ var _crowd_center: Vector2 = Vector2.ZERO
 
 func _initialize() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	# Never take the focus from whoever is working on this PC.
+	DisplayServer.window_set_flag(DisplayServer.WINDOW_FLAG_NO_FOCUS, true)
 	_start.call_deferred()
 
 

@@ -24,6 +24,10 @@ func _init() -> void:
 	ProjectileLook.apply(self, ProjectileLook.BOWLING_BUTTON)
 
 
+func layer() -> Layer:
+	return Layer.MARKS
+
+
 func reset() -> void:
 	super()
 	age = 0.0
