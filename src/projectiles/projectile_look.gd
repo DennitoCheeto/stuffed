@@ -561,9 +561,7 @@ static func _dust() -> FeltPiece:
 
 
 ## A round puff of yarn with loose strands sticking out; fills BURST_RADIUS.
-static func _burst(
-	color: Color = YARN_COLOR, strand_color: Color = YARN_STRAND_COLOR
-) -> FeltPiece:
+static func _burst(color: Color = YARN_COLOR, strand_color: Color = YARN_STRAND_COLOR) -> FeltPiece:
 	var burst: FeltPiece = FeltPiece.new()
 	burst.soft = false
 	var radius: float = BURST_RADIUS * UNITS
